@@ -176,7 +176,7 @@ export default function FRFDashboardPage() {
   // 🆕 FRF settings — MUST live with the other SWRs (before any early return)
   // so the hook order stays stable across renders.
   const { data: frfSettingsData } = useSWR<{ success: boolean; data: FRFSettings }>(
-    '/api/frf/settings',
+    '/api/system/settings',
     fetcher
   );
   const frfSettings = frfSettingsData?.data;

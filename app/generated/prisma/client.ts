@@ -137,10 +137,15 @@ export type ApprovalSequence = Prisma.ApprovalSequenceModel
  */
 export type ApprovalSequenceStep = Prisma.ApprovalSequenceStepModel
 /**
- * Model FormSettings
+ * Model SystemSettings
  * 
  */
-export type FormSettings = Prisma.FormSettingsModel
+export type SystemSettings = Prisma.SystemSettingsModel
+/**
+ * Model LoginOtp
+ * 
+ */
+export type LoginOtp = Prisma.LoginOtpModel
 /**
  * Model PrivacySettings
  * 

@@ -117,7 +117,7 @@ async function fetchSequence(): Promise<{
 //    + the "missing step" warning in this builder.
 async function fetchLendingDepts(): Promise<string[]> {
   try {
-    const res = await fetch('/api/frf/settings');
+    const res = await fetch('/api/system/settings');
     const data = await res.json();
     return data?.success && Array.isArray(data.data?.equipmentLendingDepartments)
       ? data.data.equipmentLendingDepartments

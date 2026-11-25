@@ -214,7 +214,19 @@ export async function POST(request) {
       ? `DRAFT-${userDept}-${currentYear}-${String(count + 1).padStart(3, '0')}-${timestampSuffix}`
       : `${userDept}-${currentYear}-${String(count + 1).padStart(3, '0')}-${timestampSuffix}`;
 
-    const deadlineAt = priority === 'RUSH' ? new Date(Date.now() + 3 * 24 * 60 * 60 * 1000) : null;
+    // 🆕 Read IOM deadline settings
+    const settings = await prisma.systemSettings.findUnique({ where: { id: 'single' } });
+    const rushDays = settings?.iomRushDeadlineDays ?? 3;
+    const urgentDays = settings?.iomUrgentDeadlineDays ?? 7;
+
+    // 🆕 Compute deadline from priority (null if draft; recomputed on SUBMIT_DRAFT)
+    const deadlineAt = isDraft
+      ? null
+      : priority === 'RUSH'
+      ? new Date(Date.now() + rushDays * 24 * 60 * 60 * 1000)
+      : priority === 'URGENT'
+      ? new Date(Date.now() + urgentDays * 24 * 60 * 60 * 1000)
+      : null;
 
     // ✅ CREATE memo with relation syntax
     const newMemo = await prisma.memo.create({
@@ -670,6 +682,17 @@ export async function PATCH(request) {
         newRefId = newRefId.substring(6);
       }
 
+      // 🆕 Recompute fresh deadline upon submitting draft
+      const settings = await prisma.systemSettings.findUnique({ where: { id: 'single' } });
+      const rushDays = settings?.iomRushDeadlineDays ?? 3;
+      const urgentDays = settings?.iomUrgentDeadlineDays ?? 7;
+      const computedDeadlineAt =
+        currentMemo.priority === 'RUSH'
+          ? new Date(Date.now() + rushDays * 24 * 60 * 60 * 1000)
+          : currentMemo.priority === 'URGENT'
+          ? new Date(Date.now() + urgentDays * 24 * 60 * 60 * 1000)
+          : null;
+
       // Transact: update memo, create recipients, set rootMemoId
       try {
         await prisma.$transaction(async (tx) => {
@@ -681,6 +704,7 @@ export async function PATCH(request) {
               attachmentPaths: finalAttachments,
               status: submitStatus,
               referenceId: newRefId,
+              deadlineAt: computedDeadlineAt,
               ...(!currentMemo.rootMemoId ? { rootMemoId: memoId } : {}),  // self-reference only on submit
             },
           });

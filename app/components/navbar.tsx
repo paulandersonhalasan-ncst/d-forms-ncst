@@ -14,7 +14,8 @@ import {
     IconBellRinging,
     IconDatabaseExport,
     IconShieldCheck,
-    IconShieldExclamation
+    IconShieldExclamation,
+    IconSettings
 } from "@tabler/icons-react";
 import {
     Code,
@@ -128,6 +129,12 @@ const schoolMenuData: MenuItem[] = [
         link: "/dashboard/super/privacy",
         allowedRoles: ["SuperUser"],
     },
+    {
+        label: "System Settings",
+        icon: IconSettings,
+        link: "/dashboard/super/settings",
+        allowedRoles: ["SuperUser"],
+    }
 ];
 
 const FULL_WIDTH = 260;

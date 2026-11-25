@@ -97,9 +97,12 @@ export default function MemoCard({
   const hasAmended = !!(memo.revisedSubject || memo.revisedHeadNote || memo.isRevisedByHead);
 
   // Priority / deadline badge
+  // 🆕 Deadline display works for BOTH RUSH and URGENT (any priority with deadlineAt)
   let badgeText: string = memo.priority;
   let badgeColor = 'blue';
-  if (memo.priority === 'RUSH' && memo.deadlineAt && !isMemoResolvedForMe && !isAllResolved) {
+
+  if (memo.deadlineAt && !isMemoResolvedForMe && !isAllResolved) {
+    // Priority-agnostic: show countdown whenever a deadline exists
     const diffTime = new Date(memo.deadlineAt).getTime() - Date.now(); // eslint-disable-line
     const daysLeft = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
     if (daysLeft < 0) {
@@ -113,9 +116,11 @@ export default function MemoCard({
       badgeColor = 'orange';
     }
   } else if (memo.priority === 'RUSH') {
+    // RUSH but resolved/closed — show muted priority label
     badgeText = 'RUSH';
     badgeColor = 'gray';
   } else if (memo.priority === 'URGENT') {
+    // URGENT but resolved/closed — show muted pink
     badgeColor = isMemoResolvedForMe || isAllResolved ? 'gray' : 'pink';
   }
 

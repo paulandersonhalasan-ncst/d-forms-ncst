@@ -416,7 +416,8 @@ export const ModelName = {
   FacilityReservationDate: 'FacilityReservationDate',
   ApprovalSequence: 'ApprovalSequence',
   ApprovalSequenceStep: 'ApprovalSequenceStep',
-  FormSettings: 'FormSettings',
+  SystemSettings: 'SystemSettings',
+  LoginOtp: 'LoginOtp',
   PrivacySettings: 'PrivacySettings',
   BackupExport: 'BackupExport'
 } as const
@@ -434,7 +435,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "emailChangeRequest" | "department" | "activityLog" | "notification" | "loginLog" | "memo" | "memoRecipientStatus" | "memoHistory" | "facilityReservation" | "facilityApproval" | "facilityAssignment" | "eventPlace" | "equipment" | "equipmentPlace" | "facilityEquipmentRequest" | "facilityReservationDate" | "approvalSequence" | "approvalSequenceStep" | "formSettings" | "privacySettings" | "backupExport"
+    modelProps: "user" | "emailChangeRequest" | "department" | "activityLog" | "notification" | "loginLog" | "memo" | "memoRecipientStatus" | "memoHistory" | "facilityReservation" | "facilityApproval" | "facilityAssignment" | "eventPlace" | "equipment" | "equipmentPlace" | "facilityEquipmentRequest" | "facilityReservationDate" | "approvalSequence" | "approvalSequenceStep" | "systemSettings" | "loginOtp" | "privacySettings" | "backupExport"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1844,77 +1845,151 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
-    FormSettings: {
-      payload: Prisma.$FormSettingsPayload<ExtArgs>
-      fields: Prisma.FormSettingsFieldRefs
+    SystemSettings: {
+      payload: Prisma.$SystemSettingsPayload<ExtArgs>
+      fields: Prisma.SystemSettingsFieldRefs
       operations: {
         findUnique: {
-          args: Prisma.FormSettingsFindUniqueArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormSettingsPayload> | null
+          args: Prisma.SystemSettingsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingsPayload> | null
         }
         findUniqueOrThrow: {
-          args: Prisma.FormSettingsFindUniqueOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormSettingsPayload>
+          args: Prisma.SystemSettingsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingsPayload>
         }
         findFirst: {
-          args: Prisma.FormSettingsFindFirstArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormSettingsPayload> | null
+          args: Prisma.SystemSettingsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingsPayload> | null
         }
         findFirstOrThrow: {
-          args: Prisma.FormSettingsFindFirstOrThrowArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormSettingsPayload>
+          args: Prisma.SystemSettingsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingsPayload>
         }
         findMany: {
-          args: Prisma.FormSettingsFindManyArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormSettingsPayload>[]
+          args: Prisma.SystemSettingsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingsPayload>[]
         }
         create: {
-          args: Prisma.FormSettingsCreateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormSettingsPayload>
+          args: Prisma.SystemSettingsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingsPayload>
         }
         createMany: {
-          args: Prisma.FormSettingsCreateManyArgs<ExtArgs>
+          args: Prisma.SystemSettingsCreateManyArgs<ExtArgs>
           result: BatchPayload
         }
         createManyAndReturn: {
-          args: Prisma.FormSettingsCreateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormSettingsPayload>[]
+          args: Prisma.SystemSettingsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingsPayload>[]
         }
         delete: {
-          args: Prisma.FormSettingsDeleteArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormSettingsPayload>
+          args: Prisma.SystemSettingsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingsPayload>
         }
         update: {
-          args: Prisma.FormSettingsUpdateArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormSettingsPayload>
+          args: Prisma.SystemSettingsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingsPayload>
         }
         deleteMany: {
-          args: Prisma.FormSettingsDeleteManyArgs<ExtArgs>
+          args: Prisma.SystemSettingsDeleteManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateMany: {
-          args: Prisma.FormSettingsUpdateManyArgs<ExtArgs>
+          args: Prisma.SystemSettingsUpdateManyArgs<ExtArgs>
           result: BatchPayload
         }
         updateManyAndReturn: {
-          args: Prisma.FormSettingsUpdateManyAndReturnArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormSettingsPayload>[]
+          args: Prisma.SystemSettingsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingsPayload>[]
         }
         upsert: {
-          args: Prisma.FormSettingsUpsertArgs<ExtArgs>
-          result: runtime.Types.Utils.PayloadToResult<Prisma.$FormSettingsPayload>
+          args: Prisma.SystemSettingsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SystemSettingsPayload>
         }
         aggregate: {
-          args: Prisma.FormSettingsAggregateArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.AggregateFormSettings>
+          args: Prisma.SystemSettingsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSystemSettings>
         }
         groupBy: {
-          args: Prisma.FormSettingsGroupByArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.FormSettingsGroupByOutputType>[]
+          args: Prisma.SystemSettingsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SystemSettingsGroupByOutputType>[]
         }
         count: {
-          args: Prisma.FormSettingsCountArgs<ExtArgs>
-          result: runtime.Types.Utils.Optional<Prisma.FormSettingsCountAggregateOutputType> | number
+          args: Prisma.SystemSettingsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SystemSettingsCountAggregateOutputType> | number
+        }
+      }
+    }
+    LoginOtp: {
+      payload: Prisma.$LoginOtpPayload<ExtArgs>
+      fields: Prisma.LoginOtpFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LoginOtpFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginOtpPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LoginOtpFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginOtpPayload>
+        }
+        findFirst: {
+          args: Prisma.LoginOtpFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginOtpPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LoginOtpFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginOtpPayload>
+        }
+        findMany: {
+          args: Prisma.LoginOtpFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginOtpPayload>[]
+        }
+        create: {
+          args: Prisma.LoginOtpCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginOtpPayload>
+        }
+        createMany: {
+          args: Prisma.LoginOtpCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LoginOtpCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginOtpPayload>[]
+        }
+        delete: {
+          args: Prisma.LoginOtpDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginOtpPayload>
+        }
+        update: {
+          args: Prisma.LoginOtpUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginOtpPayload>
+        }
+        deleteMany: {
+          args: Prisma.LoginOtpDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LoginOtpUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LoginOtpUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginOtpPayload>[]
+        }
+        upsert: {
+          args: Prisma.LoginOtpUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LoginOtpPayload>
+        }
+        aggregate: {
+          args: Prisma.LoginOtpAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLoginOtp>
+        }
+        groupBy: {
+          args: Prisma.LoginOtpGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LoginOtpGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LoginOtpCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LoginOtpCountAggregateOutputType> | number
         }
       }
     }
@@ -2441,7 +2516,7 @@ export const ApprovalSequenceStepScalarFieldEnum = {
 export type ApprovalSequenceStepScalarFieldEnum = (typeof ApprovalSequenceStepScalarFieldEnum)[keyof typeof ApprovalSequenceStepScalarFieldEnum]
 
 
-export const FormSettingsScalarFieldEnum = {
+export const SystemSettingsScalarFieldEnum = {
   id: 'id',
   minAdvanceDaysRegular: 'minAdvanceDaysRegular',
   minAdvanceDaysVIP: 'minAdvanceDaysVIP',
@@ -2451,11 +2526,31 @@ export const FormSettingsScalarFieldEnum = {
   vipVisibleDepartments: 'vipVisibleDepartments',
   equipmentLendingDepartments: 'equipmentLendingDepartments',
   manageAccessDepartments: 'manageAccessDepartments',
+  loginTestingMode: 'loginTestingMode',
+  loginOtpExpiryMin: 'loginOtpExpiryMin',
+  loginOtpMaxAttempts: 'loginOtpMaxAttempts',
+  loginOtpResendCooldown: 'loginOtpResendCooldown',
+  iomRushDeadlineDays: 'iomRushDeadlineDays',
+  iomUrgentDeadlineDays: 'iomUrgentDeadlineDays',
   updatedAt: 'updatedAt',
   updatedBy: 'updatedBy'
 } as const
 
-export type FormSettingsScalarFieldEnum = (typeof FormSettingsScalarFieldEnum)[keyof typeof FormSettingsScalarFieldEnum]
+export type SystemSettingsScalarFieldEnum = (typeof SystemSettingsScalarFieldEnum)[keyof typeof SystemSettingsScalarFieldEnum]
+
+
+export const LoginOtpScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  codeHash: 'codeHash',
+  attempts: 'attempts',
+  expiresAt: 'expiresAt',
+  ipAddress: 'ipAddress',
+  userAgent: 'userAgent',
+  createdAt: 'createdAt'
+} as const
+
+export type LoginOtpScalarFieldEnum = (typeof LoginOtpScalarFieldEnum)[keyof typeof LoginOtpScalarFieldEnum]
 
 
 export const PrivacySettingsScalarFieldEnum = {
@@ -3013,7 +3108,8 @@ export type GlobalOmitConfig = {
   facilityReservationDate?: Prisma.FacilityReservationDateOmit
   approvalSequence?: Prisma.ApprovalSequenceOmit
   approvalSequenceStep?: Prisma.ApprovalSequenceStepOmit
-  formSettings?: Prisma.FormSettingsOmit
+  systemSettings?: Prisma.SystemSettingsOmit
+  loginOtp?: Prisma.LoginOtpOmit
   privacySettings?: Prisma.PrivacySettingsOmit
   backupExport?: Prisma.BackupExportOmit
 }

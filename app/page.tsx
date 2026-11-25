@@ -1,179 +1,341 @@
-"use client"
+"use client";
 
-//LOGIN PAGE
-
-import { useState, type FormEvent } from "react";
-import { Anchor, Group, PasswordInput, TextInput, Button, Text, Stack, Alert } from '@mantine/core';
+import { useState, useEffect, type FormEvent } from "react";
+import {
+  Anchor, Group, PasswordInput, TextInput, Button, Text, Stack, Alert,
+  LoadingOverlay, Modal, PinInput,
+} from '@mantine/core';
 import { useRouter } from "next/navigation";
 import { modals } from "@mantine/modals";
-import { IconAlertCircle } from "@tabler/icons-react";
+import { IconAlertCircle, IconCheck, IconLock, IconMail } from "@tabler/icons-react";
 import '@mantine/core/styles.css';
 import { ForgotPasswordModal } from "./components/forgotpasswordmodal";
 import LandingFooter from "./components/landing-footer";
 
+interface OtpState {
+  tempToken: string;
+  maskedEmail: string;
+  expiryMin: number;
+  resendCooldown: number;
+  expiresAt: string;
+}
+
 export default function LoginPage() {
-    const [email, setEmail] = useState("");
-    const [password, setPassword] = useState("");
-    const [error, setError] = useState("");
-    const [loading, setLoading] = useState(false); // Para iwas double submit habang nagpoproseso
-    const router = useRouter();
+  const router = useRouter();
 
-    const [forgotModalOpened, setForgotModalOpened] = useState(false);
+  const [identifier, setIdentifier] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-    async function handleSubmit(e: FormEvent<HTMLFormElement>) {
-        e.preventDefault();
-        setError("");
-        setLoading(true);
+  // ── OTP modal ──
+  const [otpState, setOtpState] = useState<OtpState | null>(null);
+  const [otpCode, setOtpCode] = useState("");
+  const [otpError, setOtpError] = useState("");
+  const [otpLoading, setOtpLoading] = useState(false);
+  const [resendCountdown, setResendCountdown] = useState(0);
 
-        //console.log("Attempting login with email:", email); // Debug log
+  const [forgotModalOpened, setForgotModalOpened] = useState(false);
 
-        try {
-            const res = await fetch("/api/auth/login", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    email: email,
-                    password: password
-                }),
-            });
-            
-            const data = await res.json();
+  // Countdown timer for resend
+  useEffect(() => {
+    if (resendCountdown <= 0) return;
+    const t = setInterval(() => setResendCountdown(s => Math.max(0, s - 1)), 1000);
+    return () => clearInterval(t);
+  }, [resendCountdown]);
 
-            // 🛠️ ERROR CATCHING NG MALING EMAIL O PASSWORD
-            if (!res.ok) {
-                setLoading(false);
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
 
-                // Check kung ito yung multiple wrong password lock triggers
-                if (data.alertTriggered) {
-                    modals.openConfirmModal({
-                        title: "Can't log in?",
-                        centered: true,
-                        closeOnClickOutside: false,
-                        withCloseButton: false,
-                        children: (
-                            <Stack gap="xs">
-                                <Text size="sm" fw={700} c="red.7">
-                                    You have entered an incorrect password {data.failedAttempts} times.
-                                </Text>
-                                <Text size="sm" c="dimmed">
-                                    Due to this suspicious activity, your Department Head and the system administrator have been alerted. Please contact them immediately if you can not access your account.
-                                </Text>
-                            </Stack>
-                        ),
-                        labels: { confirm: 'Acknowledge & Close', cancel: 'Exit' },
-                        confirmProps: { color: 'red' },
-                        cancelProps: { variant: 'outline', color: 'gray' },
-                    });
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier, password }),
+      });
+      const data = await res.json();
 
-                    //clear the form after showing the modal
-                    setEmail("");
-                    setPassword("");
-                    return; 
-                }
+      if (!res.ok) {
+        setLoading(false);
 
-                // 🎯 DITO SASALUHIN ANG STANDARD ERRORS (e.g., "Invalid credentials", "User not found")
-                setError(data.message || data.error || "Maling email o password. Pakisuri muli.");
-                return;
-            }
-
-            router.push("/dashboard/analytics");
-
-        } catch (err) {
-            console.error("Network error occurred:", err);
-            setError("Connection error. Please try again later.");
-            setLoading(false);
+        if (data.alertTriggered) {
+          modals.openConfirmModal({
+            title: "Can't log in?",
+            centered: true,
+            closeOnClickOutside: false,
+            withCloseButton: false,
+            children: (
+              <Stack gap="xs">
+                <Text size="sm" fw={700} c="red.7">
+                  You have entered an incorrect password {data.failedAttempts} times.
+                </Text>
+                <Text size="sm" c="dimmed">
+                  Due to this suspicious activity, your Department Head and the system administrator have been alerted.
+                  Please contact them immediately if you cannot access your account.
+                </Text>
+              </Stack>
+            ),
+            labels: { confirm: 'Acknowledge & Close', cancel: 'Exit' },
+            confirmProps: { color: 'red' },
+            cancelProps: { variant: 'outline', color: 'gray' },
+          });
+          setIdentifier("");
+          setPassword("");
+          return;
         }
+
+        setError(data.message || data.error || "Maling identifier o password. Pakisuri muli.");
+        return;
+      }
+
+      // Requires OTP step
+      if (data.requiresOtp) {
+        setOtpState({
+          tempToken: data.tempToken,
+          maskedEmail: data.maskedEmail,
+          expiryMin: data.expiryMin,
+          resendCooldown: data.resendCooldown,
+          expiresAt: data.expiresAt,
+        });
+        setOtpCode("");
+        setOtpError("");
+        setResendCountdown(data.resendCooldown || 60);
+        setLoading(false);
+        return;
+      }
+
+      // Direct success
+      router.push("/dashboard/analytics");
+    } catch (err) {
+      console.error(err);
+      setError("Connection error. Please try again later.");
+      setLoading(false);
     }
+  }
 
-    return (
-        <div
-            style={{
-                minHeight: '100vh',
-                display: 'flex',
-                flexDirection: 'column',
-                backgroundImage: "url('/image.png')",
-                backgroundSize: 'cover',
-                backgroundPosition: 'center',
-                backgroundRepeat: 'no-repeat',
-            }}
+  async function handleVerifyOtp() {
+    if (!otpState) return;
+    setOtpError("");
+    if (!/^\d{6}$/.test(otpCode)) {
+      setOtpError("Enter the 6-digit code from your email.");
+      return;
+    }
+    setOtpLoading(true);
+    try {
+      const res = await fetch("/api/auth/login/verify-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tempToken: otpState.tempToken, code: otpCode }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setOtpError(data.message || "Verification failed");
+        setOtpLoading(false);
+        return;
+      }
+      setOtpState(null);
+      setOtpLoading(false);
+      router.push("/dashboard/analytics");
+    } catch {
+      setOtpError("Network error. Please try again.");
+      setOtpLoading(false);
+    }
+  }
+
+  async function handleResend() {
+    if (!otpState || resendCountdown > 0) return;
+    setOtpError("");
+    setOtpLoading(true);
+    try {
+      const res = await fetch("/api/auth/login/resend-otp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tempToken: otpState.tempToken }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        setOtpError(data.message || "Resend failed");
+        if (data.waitSec) setResendCountdown(data.waitSec);
+        setOtpLoading(false);
+        return;
+      }
+      setOtpState({
+        tempToken: data.tempToken,
+        maskedEmail: otpState.maskedEmail,
+        expiryMin: data.expiryMin,
+        resendCooldown: data.resendCooldown,
+        expiresAt: data.expiresAt,
+      });
+      setOtpCode("");
+      setResendCountdown(data.resendCooldown || 60);
+      setOtpLoading(false);
+    } catch {
+      setOtpError("Network error. Please try again.");
+      setOtpLoading(false);
+    }
+  }
+
+  function cancelOtp() {
+    setOtpState(null);
+    setOtpCode("");
+    setOtpError("");
+    setResendCountdown(0);
+  }
+
+  return (
+    <div style={{
+      minHeight: '100vh',
+      display: 'flex',
+      flexDirection: 'column',
+      backgroundImage: "url('/image.png')",
+      backgroundSize: 'cover',
+      backgroundPosition: 'center',
+      backgroundRepeat: 'no-repeat',
+    }}>
+      <main style={{ flex: 1, display: 'flex', justifyContent: 'center', alignItems: 'center', padding: '24px 16px' }}>
+        <form
+          onSubmit={handleSubmit}
+          style={{
+            position: 'relative',
+            width: 360,
+            padding: 24,
+            borderRadius: 8,
+            boxShadow: '0 2px 10px rgba(0,0,0,0.08)',
+            background: 'var(--background)',
+          }}
         >
-        <main
-            style={{
-                flex: 1,
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                padding: '24px 16px',
-            }}
-        >
-            <form
-                onSubmit={handleSubmit}
-                style={{
-                    width: 360,
-                    padding: 24,
-                    borderRadius: 8,
-                    boxShadow: '0 2px 10px rgba(0,0,0,0.08)',
-                    background: 'var(--background)',
-                }}
+          <LoadingOverlay visible={loading && !otpState} overlayProps={{ blur: 2 }} />
+
+          <Stack gap="md">
+            {error && (
+              <Alert variant="light" color="red" title="Login Failed" icon={<IconAlertCircle size={16} />}>
+                {error}
+              </Alert>
+            )}
+
+            <div>
+              <TextInput
+                value={identifier}
+                onChange={(e) => setIdentifier(e.currentTarget.value)}
+                placeholder="Email or employee ID"
+                variant="filled"
+                leftSection={<IconMail size={16} />}
+              />
+              <Group justify="space-between" mb={5} mt="sm">
+                <Text size="sm" fw={500} style={{ visibility: 'hidden' }}>Password</Text>
+              </Group>
+              <PasswordInput
+                placeholder="Your password"
+                value={password}
+                onChange={(e) => setPassword(e.currentTarget.value)}
+                leftSection={<IconLock size={16} />}
+                variant="filled"
+                required
+              />
+              <Anchor
+                href="#"
+                onClick={(e) => { e.preventDefault(); setForgotModalOpened(true); }}
+                fw={500}
+                fz="xs"
+                mt={6}
+                style={{ display: 'inline-block' }}
+              >
+                Forgot your password?
+              </Anchor>
+            </div>
+
+            <Button
+              variant="filled"
+              style={{ width: '100%', padding: '5px' }}
+              type="submit"
+              loading={loading}
             >
-                <Stack gap="md">
-                    {/* 🎯 MANTINE ALERT BOX PARA SA LOGIN ERRORS */}
-                    {error && (
-                        <Alert variant="light" color="red" title="Login Failed" icon={<IconAlertCircle size={16} />}>
-                            {error}
-                        </Alert>
-                    )}
-                    <div>
-                        <TextInput
-                            value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            placeholder="NCST Email"
-                            variant="filled"
-                            required
-                        />
-                        <Group justify="space-between" mb={5}>
-                            <Text size="sm" fw={500} style={{ visibility: 'hidden' }}>Password</Text>
-                        </Group>
-                        <PasswordInput
-                            placeholder="Your password"
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            variant="filled"
-                            required
-                        />
-                        <Anchor 
-                            href="#" 
-                            onClick={(event) => {
-                                event.preventDefault();
-                                setForgotModalOpened(true); // ✅ open modal
-                            }} 
-                            fw={500} 
-                            fz="xs"
-                        >
-                            Forgot your password?
-                        </Anchor>
-                    </div>
+              Login
+            </Button>
+          </Stack>
+        </form>
 
-                    <Button 
-                        variant="filled" 
-                        style={{ width: '100%', padding: '5px' }}
-                        type="submit"
-                        loading={loading}
-                    >
-                        Login
-                    </Button>
-                </Stack>
-            </form>
+        <ForgotPasswordModal
+          opened={forgotModalOpened}
+          onClose={() => setForgotModalOpened(false)}
+        />
+      </main>
 
-            <ForgotPasswordModal
-                opened={forgotModalOpened}
-                onClose={() => setForgotModalOpened(false)}
-            />
-        </main>
+      <LandingFooter />
 
-        <LandingFooter />
-        </div>
-    );
+      {/* ── OTP Modal ── */}
+      <Modal
+        opened={!!otpState}
+        onClose={cancelOtp}
+        title={
+          <Group gap="xs">
+            <IconLock size={18} />
+            <Text fw={700}>Verify Your Login</Text>
+          </Group>
+        }
+        centered
+        closeOnClickOutside={false}
+        closeOnEscape={false}
+        withCloseButton={false}
+        styles={{ inner: { paddingLeft: 'var(--sidebar-offset, 0)' } }}
+      >
+        {otpState && (
+          <div style={{ position: 'relative' }}>
+            <LoadingOverlay visible={otpLoading} overlayProps={{ blur: 2 }} />
+            <Stack gap="md">
+              <Alert icon={<IconMail size={16} />} color="blue" variant="light">
+                We sent a 6-digit code to <b>{otpState.maskedEmail}</b>.
+                Code expires in <b>{otpState.expiryMin} min</b>.
+              </Alert>
+
+              {otpError && (
+                <Alert icon={<IconAlertCircle size={16} />} color="red">
+                  {otpError}
+                </Alert>
+              )}
+
+              <Stack align="center" gap="xs" my="sm">
+                <PinInput
+                  length={6}
+                  size="lg"
+                  type="number"
+                  value={otpCode}
+                  onChange={setOtpCode}
+                  oneTimeCode
+                  autoFocus
+                  error={!!otpError}
+                />
+              </Stack>
+
+              <Group justify="space-between">
+                <Button
+                  variant="subtle"
+                  size="sm"
+                  onClick={handleResend}
+                  disabled={resendCountdown > 0 || otpLoading}
+                >
+                  {resendCountdown > 0 ? `Resend in ${resendCountdown}s` : 'Resend Code'}
+                </Button>
+                <Group gap="xs">
+                  <Button variant="light" onClick={cancelOtp} disabled={otpLoading}>
+                    Cancel
+                  </Button>
+                  <Button
+                    onClick={handleVerifyOtp}
+                    loading={otpLoading}
+                    disabled={otpCode.length !== 6}
+                    leftSection={<IconCheck size={16} />}
+                  >
+                    Verify & Sign In
+                  </Button>
+                </Group>
+              </Group>
+            </Stack>
+          </div>
+        )}
+      </Modal>
+    </div>
+  );
 }

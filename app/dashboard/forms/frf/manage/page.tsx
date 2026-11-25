@@ -4,38 +4,19 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  Container,
-  Card,
-  Title,
-  Table,
-  Button,
-  Group,
-  TextInput,
-  Modal,
-  Stack,
-  Text,
-  Badge,
-  Tabs,
-  NumberInput,
-  Select,
-  Checkbox,
-  ScrollArea,
-  LoadingOverlay,
-  SimpleGrid,
-  Alert,
-  Collapse,
-  ActionIcon,
-  MultiSelect,
-  Paper,
-  Switch,
-  Divider
+  Container, Card, Title, Table, Button, Group, TextInput, Modal, Stack,
+  Text, Badge, Tabs, Select, Checkbox, ScrollArea, LoadingOverlay, Alert,
+  Collapse, ActionIcon, Paper, NumberInput, MultiSelect
 } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { IconPlus, IconBuilding, IconBox, IconArrowLeft, IconSettings, IconInfoCircle, IconChevronDown, IconGitBranch } from '@tabler/icons-react';
+import {
+  IconPlus, IconBuilding, IconBox, IconArrowLeft, IconInfoCircle,
+  IconChevronDown, IconGitBranch,
+} from '@tabler/icons-react';
 import useSWR from 'swr';
 
-// (or wherever the relative path to component/types is from manage/page.tsx)
 import SequenceBuilder from '../component/sequenceBuilder';
+import type { FRFSettings as FormSettingsShape } from '../component/types';
 
 // === Types ===
 type SystemBranch = 'MAIN' | 'IMUS' | 'NASTECH' | 'SHS';
@@ -50,7 +31,7 @@ interface Place {
 
 interface EquipmentPlace {
   placeId: string;
-  isBundled: boolean; 
+  isBundled: boolean;
   place?: { id: string; name: string; branch: SystemBranch };
 }
 
@@ -84,9 +65,7 @@ interface TabProps {
   currentUser?: User | null;
 }
 
-import type { FRFSettings as FormSettingsShape } from '../component/types';
-// (or wherever the relative path to component/types is from manage/page.tsx)
-
+// Fallback used only if settings fetch fails — EquipmentTab needs at least one lending dept
 const DEFAULT_SETTINGS: FormSettingsShape = {
   minAdvanceDaysRegular: 7,
   minAdvanceDaysVIP: 1,
@@ -98,7 +77,6 @@ const DEFAULT_SETTINGS: FormSettingsShape = {
   manageAccessDepartments: [],
 };
 
-// 🆕 Same logic as backend + types.ts — mirrors oic_start/oic_end window
 function isHeadOrOIC(user: User | null): boolean {
   if (!user) return false;
   const role = user.role?.toUpperCase();
@@ -116,7 +94,6 @@ function isHeadOrOIC(user: User | null): boolean {
   return false;
 }
 
-// SWR fetcher
 const fetcher = (url: string) => fetch(url).then((res) => res.json());
 
 function CollapsibleAlert({
@@ -175,45 +152,45 @@ function CollapsibleAlert({
   );
 }
 
-  type SortDirection = 'asc' | 'desc';
+type SortDirection = 'asc' | 'desc';
 
-  function SortableTh({
-    label,
-    column,
-    sortColumn,
-    sortDirection,
-    onSort,
-    width,
-  }: {
-    label: string;
-    column: string;
-    sortColumn: string | null;
-    sortDirection: SortDirection;
-    onSort: (col: string) => void;
-    width?: number | string;
-  }) {
-    const isActive = sortColumn === column;
-    return (
-      <Table.Th
-        style={{ width, cursor: 'pointer', userSelect: 'none' }}
-        onClick={() => onSort(column)}
-      >
-        <Group gap={4} wrap="nowrap">
-          <Text size="sm" fw={600}>{label}</Text>
-          <IconChevronDown
-            size={14}
-            style={{
-              opacity: isActive ? 1 : 0.3,
-              transform: isActive && sortDirection === 'asc' ? 'rotate(180deg)' : 'rotate(0deg)',
-              transition: 'transform 150ms ease',
-            }}
-          />
-        </Group>
-      </Table.Th>
-    );
-  }
+function SortableTh({
+  label,
+  column,
+  sortColumn,
+  sortDirection,
+  onSort,
+  width,
+}: {
+  label: string;
+  column: string;
+  sortColumn: string | null;
+  sortDirection: SortDirection;
+  onSort: (col: string) => void;
+  width?: number | string;
+}) {
+  const isActive = sortColumn === column;
+  return (
+    <Table.Th
+      style={{ width, cursor: 'pointer', userSelect: 'none' }}
+      onClick={() => onSort(column)}
+    >
+      <Group gap={4} wrap="nowrap">
+        <Text size="sm" fw={600}>{label}</Text>
+        <IconChevronDown
+          size={14}
+          style={{
+            opacity: isActive ? 1 : 0.3,
+            transform: isActive && sortDirection === 'asc' ? 'rotate(180deg)' : 'rotate(0deg)',
+            transition: 'transform 150ms ease',
+          }}
+        />
+      </Group>
+    </Table.Th>
+  );
+}
 
-// === Places Management Component ===
+// === Places Management ===
 function PlacesTab({ currentUser }: TabProps) {
   const [opened, { open, close }] = useDisclosure(false);
   const [editing, setEditing] = useState<Place | null>(null);
@@ -222,8 +199,6 @@ function PlacesTab({ currentUser }: TabProps) {
   const [category, setCategory] = useState<Place['category']>('REGULAR');
   const [branch, setBranch] = useState<SystemBranch>('MAIN');
   const [loading, setLoading] = useState(false);
-
-  // 🆕 Sort state
   const [sortColumn, setSortColumn] = useState<string | null>(null);
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
 
@@ -233,7 +208,6 @@ function PlacesTab({ currentUser }: TabProps) {
   );
   const rawPlaces = data?.data || [];
 
-  // 🆕 Sorted places
   const places = useMemo(() => {
     if (!sortColumn) return rawPlaces;
     return [...rawPlaces].sort((a, b) => {
@@ -390,19 +364,10 @@ function PlacesTab({ currentUser }: TabProps) {
                     {isSuperUser && (
                       <Table.Td>
                         <Group gap={4}>
-                          <Button
-                            size="xs"
-                            variant="default"
-                            onClick={() => handleEdit(p)}
-                          >
+                          <Button size="xs" variant="default" onClick={() => handleEdit(p)}>
                             Edit
                           </Button>
-                          <Button
-                            size="xs"
-                            color="red"
-                            variant="outline"
-                            onClick={() => handleDelete(p.id)}
-                          >
+                          <Button size="xs" color="red" variant="outline" onClick={() => handleDelete(p.id)}>
                             Delete
                           </Button>
                         </Group>
@@ -453,15 +418,11 @@ function PlacesTab({ currentUser }: TabProps) {
           <Checkbox
             label="Active"
             checked={isActive}
-            onChange={(e) => setIsActive(e.target.checked)}
+            onChange={(e) => setIsActive(e.currentTarget.checked)}
           />
           <Group justify="flex-end">
-            <Button variant="light" onClick={close}>
-              Cancel
-            </Button>
-            <Button loading={loading} onClick={handleSave}>
-              Save
-            </Button>
+            <Button variant="light" onClick={close}>Cancel</Button>
+            <Button loading={loading} onClick={handleSave}>Save</Button>
           </Group>
         </Stack>
       </Modal>
@@ -469,6 +430,7 @@ function PlacesTab({ currentUser }: TabProps) {
   );
 }
 
+// === Equipment Management ===
 function EquipmentTab({
   currentUser,
   settings,
@@ -482,32 +444,25 @@ function EquipmentTab({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [locationFilter, setLocationFilter] = useState<string>('all');
+  const [branch, setBranch] = useState<SystemBranch | null>(null);
+  const [placeIds, setPlaceIds] = useState<string[]>([]);
+  const [bundledPlaceIds, setBundledPlaceIds] = useState<string[]>([]);
 
-    const [branch, setBranch] = useState<SystemBranch | null>(null);
-    const [placeIds, setPlaceIds] = useState<string[]>([]);
-    const [bundledPlaceIds, setBundledPlaceIds] = useState<string[]>([]);
+  const isSuperUser = currentUser?.role === 'SuperUser';
 
-    const isSuperUser = currentUser?.role === 'SuperUser';
+  const { data: placesData } = useSWR<{ data: Place[] }>('/api/frf/places', fetcher);
+  const places = placesData?.data || [];
 
-    // 🆕 moved UP here, before placesForBranch
-    const { data: placesData } = useSWR<{ data: Place[] }>(
-      '/api/frf/places',
-      fetcher
-    );
-    const places = placesData?.data || [];
-
-    // 🆕 now this works
-    const placesForBranch = useMemo(
-      () => (branch ? places.filter(p => p.branch === branch) : []),
-      [places, branch]
-    );
+  const placesForBranch = useMemo(
+    () => (branch ? places.filter(p => p.branch === branch) : []),
+    [places, branch]
+  );
 
   const { data, mutate, isLoading } = useSWR<{ data: EquipmentItem[] }>(
     '/api/frf/equipment',
     fetcher
   );
 
-  // 🆕 SuperUser needs the full department list (others get their own dept only)
   const { data: deptData } = useSWR<{ data: { code: string }[] }>(
     isSuperUser ? '/api/department/get' : null,
     fetcher
@@ -519,7 +474,6 @@ function EquipmentTab({
 
   const allEquipment = data?.data || [];
 
-  // 🆕 Sort state
   const [sortColumn, setSortColumn] = useState<string | null>(null);
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
 
@@ -532,7 +486,6 @@ function EquipmentTab({
     }
   };
 
-  // 🆕 client-side filter + sort
   const equipment = useMemo(() => {
     let filtered = allEquipment;
     if (locationFilter === 'global') {
@@ -613,7 +566,7 @@ function EquipmentTab({
     setDepartmentCode(currentUser?.departmentCode || 'ITO-MAIN');
     setBranch(null);
     setPlaceIds([]);
-    setBundledPlaceIds([]); 
+    setBundledPlaceIds([]);
     setIsSingleItem(false);
     setQuantityAvailable(0);
     setEditing(null);
@@ -657,8 +610,6 @@ function EquipmentTab({
               leftSection={<IconPlus size={16} />}
               onClick={() => {
                 resetForm();
-                // 🆕 Pre-select the dept: SuperUser sees dropdown (fallback to first lending dept);
-                // non-SuperUser is locked to their own
                 setDepartmentCode(
                   isSuperUser
                     ? (settings.equipmentLendingDepartments[0] ?? 'ITO-MAIN')
@@ -827,7 +778,6 @@ function EquipmentTab({
               value={placeIds}
               onChange={(val) => {
                 setPlaceIds(val);
-                // Remove bundle flags for venues that are no longer selected
                 setBundledPlaceIds(prev => prev.filter(pid => val.includes(pid)));
               }}
               searchable
@@ -836,7 +786,6 @@ function EquipmentTab({
             />
           )}
 
-          {/* 🆕 Bundle as Set Item per venue */}
           {branch && placeIds.length > 0 && (
             <Paper withBorder p="sm" radius="sm" bg="light-dark(var(--mantine-color-gray-0), var(--mantine-color-dark-8))">
               <Text size="xs" fw={600} mb={4}>
@@ -868,7 +817,7 @@ function EquipmentTab({
             </Paper>
           )}
           <Checkbox
-            label="Single Item (e.g., projector, LED wall) – not quantity‑based"
+            label="Single Item (e.g., projector, LED wall) – not quantity-based"
             checked={isSingleItem}
             onChange={(e) => setIsSingleItem(e.currentTarget.checked)}
           />
@@ -890,173 +839,16 @@ function EquipmentTab({
   );
 }
 
-function SettingsTab({
-  currentUser,
-  settings,
-  onSettingsChange,
-}: TabProps & {
-  settings: FormSettingsShape;
-  onSettingsChange: (next: FormSettingsShape) => void;
-}) {
-  const [loading, setLoading] = useState(false);
-  const [departmentOptions, setDepartmentOptions] = useState<{ value: string; label: string }[]>([]);
-
-  // 🆕 Fetch departments (once)
-  useEffect(() => {
-    fetch('/api/department/get')
-      .then(res => res.json())
-      .then(data => {
-        if (data?.success && Array.isArray(data.data)) {
-          setDepartmentOptions(
-            data.data
-              .map((d: { code: string }) => ({ value: d.code, label: d.code }))
-              .filter((d: { value: string }) => d.value)
-          );
-        }
-      })
-      .catch(err => console.error('Failed to load departments:', err));
-  }, []);
-
-  // 🆕 Local setter — no longer owns state
-  const setSettings = (patch: Partial<FormSettingsShape>) => {
-    onSettingsChange({ ...settings, ...patch });
-  };
-
-  const handleSave = async () => {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/frf/settings', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          minAdvanceDaysRegular: settings.minAdvanceDaysRegular,
-          minAdvanceDaysVIP: settings.minAdvanceDaysVIP,
-          maxEventsPerDay: settings.maxEventsPerDay,
-          minRescheduleDays: settings.minRescheduleDays,
-          enableVipMode: settings.enableVipMode,
-          vipVisibleDepartments: settings.vipVisibleDepartments,
-          equipmentLendingDepartments: settings.equipmentLendingDepartments,   // 🆕
-          manageAccessDepartments: settings.manageAccessDepartments,           // 🆕
-        }),
-      });
-      const result = await res.json();
-      if (result.success) {
-        alert('Settings updated successfully!');
-        if (result.data) onSettingsChange(result.data);
-      } else {
-        alert(result.message || 'Failed to update settings');
-      }
-    } catch (err) {
-      console.error('Error saving settings:', err);
-      alert('An error occurred while saving settings.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <Card withBorder p="md" radius="md">
-      <Stack gap="md">
-        <Text fw={700} size="lg">FRF Submission Settings</Text>
-        <Text size="sm" c="dimmed">
-          Configure submission limits, VIP visibility, and manage-access per department.
-        </Text>
-
-        <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="lg">
-          <NumberInput
-            label="Regular Request (Minimum Advance Days)"
-            description="Standard events require this many days before the event date."
-            value={settings.minAdvanceDaysRegular}
-            onChange={(val) => setSettings({ minAdvanceDaysRegular: Number(val) || 0 })}
-            min={1} max={30} required
-          />
-          <NumberInput
-            label="VIP/Tomorrow Request (Minimum Advance Days)"
-            description="VIP events with special approval can have shorter notice."
-            value={settings.minAdvanceDaysVIP}
-            onChange={(val) => setSettings({ minAdvanceDaysVIP: Number(val) || 0 })}
-            min={0} max={7} required
-          />
-          <NumberInput
-            label="Maximum Events Per Day"
-            description="Global cap — applies across all branches. Read by both the schedule check and the submission validator."
-            value={settings.maxEventsPerDay}
-            onChange={(val) => setSettings({ maxEventsPerDay: Number(val) || 1 })}
-            min={1} max={5} required
-          />
-          <NumberInput
-            label="Minimum Reschedule Days"
-            description="How many days in advance are required when requesting a reschedule."
-            value={settings.minRescheduleDays}
-            onChange={(val) => setSettings({ minRescheduleDays: Number(val) || 3 })}
-            min={1} max={30} required
-          />
-        </SimpleGrid>
-
-        <Divider label="VIP Mode" labelPosition="left" />
-        <Switch
-          label="Enable VIP Mode"
-          description="When ON, departments in the list below (and SuperUser) can create VIP reservations. Turn OFF to hide VIP entirely."
-          checked={settings.enableVipMode}
-          onChange={(e) => setSettings({ enableVipMode: e.currentTarget.checked })}
-          size="md"
-        />
-        <MultiSelect
-          label="VIP-Visible Departments"
-          description="Heads / OICs of these departments can see and use VIP mode. SuperUser always sees VIP."
-          data={departmentOptions}
-          value={settings.vipVisibleDepartments}
-          onChange={(val) => setSettings({ vipVisibleDepartments: val })}
-          searchable clearable
-          placeholder={departmentOptions.length === 0 ? 'No departments loaded' : 'Select departments'}
-          disabled={departmentOptions.length === 0}
-          comboboxProps={{ zIndex: 5000 }}
-        />
-
-        <Divider label="Manage Access" labelPosition="left" />
-        <MultiSelect
-          label="Equipment-Lending Departments"
-          description="Depts that own/lend equipment. Their Head/OIC can (a) access /manage, and (b) create, edit, or delete ONLY their own dept's equipment."
-          data={departmentOptions}
-          value={settings.equipmentLendingDepartments}
-          onChange={(val) => setSettings({ equipmentLendingDepartments: val })}
-          searchable clearable
-          placeholder={departmentOptions.length === 0 ? 'No departments loaded' : 'Select departments'}
-          disabled={departmentOptions.length === 0}
-          comboboxProps={{ zIndex: 5000 }}
-        />
-        <MultiSelect
-          label="Extra Manage-Access Departments"
-          description="Depts that can access /manage but do NOT own equipment (e.g., advisory roles). Union with the lending list above."
-          data={departmentOptions}
-          value={settings.manageAccessDepartments}
-          onChange={(val) => setSettings({ manageAccessDepartments: val })}
-          searchable clearable
-          placeholder={departmentOptions.length === 0 ? 'No departments loaded' : 'Select departments'}
-          disabled={departmentOptions.length === 0}
-          comboboxProps={{ zIndex: 5000 }}
-        />
-
-        <Group justify="flex-end">
-          <Button loading={loading} onClick={handleSave} color="blue">Save Settings</Button>
-        </Group>
-      </Stack>
-    </Card>
-  );
-}
-
 export default function ManagePage() {
   const router = useRouter();
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [userLoading, setUserLoading] = useState(true);
 
-  // 🆕 Settings + access computation
   const [settings, setSettings] = useState<FormSettingsShape>(DEFAULT_SETTINGS);
   const [settingsLoading, setSettingsLoading] = useState(true);
 
-  // Fetch current user
   useEffect(() => {
-    const fetchUser = async () => {
+    (async () => {
       try {
         const res = await fetch('/api/auth/me');
         const data = await res.json();
@@ -1066,15 +858,13 @@ export default function ManagePage() {
       } finally {
         setUserLoading(false);
       }
-    };
-    fetchUser();
+    })();
   }, []);
 
-  // 🆕 Fetch settings
   useEffect(() => {
-    const fetchSettings = async () => {
+    (async () => {
       try {
-        const res = await fetch('/api/frf/settings');
+        const res = await fetch('/api/system/settings');
         const data = await res.json();
         if (data.success && data.data) setSettings(data.data);
       } catch (err) {
@@ -1082,15 +872,13 @@ export default function ManagePage() {
       } finally {
         setSettingsLoading(false);
       }
-    };
-    fetchSettings();
+    })();
   }, []);
 
   const isSuperUser = currentUser?.role === 'SuperUser';
   const canManagePlacesAndSettings =
     currentUser?.departmentCode === 'PSMO/FMO' || currentUser?.departmentCode === 'ITO-MAIN';
 
-  // 🆕 Access decision — union of lending + extra manage depts
   const allowedDepts = useMemo(
     () => [
       ...new Set([
@@ -1103,7 +891,6 @@ export default function ManagePage() {
   const hasManageAccess =
     isSuperUser || (isHeadOrOIC(currentUser) && allowedDepts.includes(currentUser?.departmentCode ?? ''));
 
-  // 🆕 Client-side redirect (defense in depth — middleware already blocks Staff/Faculty)
   useEffect(() => {
     if (userLoading || settingsLoading) return;
     if (!hasManageAccess) router.replace('/unauthorized');
@@ -1112,7 +899,6 @@ export default function ManagePage() {
   const defaultTab = canManagePlacesAndSettings ? 'places' : 'equipment';
   const [activeTab, setActiveTab] = useState<string | null>(defaultTab);
 
-  // Show loader during initial fetch OR while redirect is in-flight
   if (userLoading || settingsLoading) {
     return (
       <Container fluid py="md">
@@ -1141,6 +927,32 @@ export default function ManagePage() {
           </Button>
         </Group>
 
+        {/* 🆕 Inform former Settings-tab users where FRF settings moved */}
+        {(isSuperUser ||
+          (currentUser?.departmentCode === 'ITO-MAIN' && isHeadOrOIC(currentUser))) && (
+          <Alert
+            color="blue"
+            icon={<IconInfoCircle size={16} />}
+            mb="md"
+            title="FRF Settings moved"
+          >
+            <Text size="sm">
+              FRF submission settings (advance days, VIP visibility, lending departments, manage access)
+              have moved to{' '}
+              <Text
+                component="a"
+                href="/dashboard/super/settings"
+                td="underline"
+                fw={600}
+                c="blue"
+              >
+                System Settings
+              </Text>
+              .
+            </Text>
+          </Alert>
+        )}
+
         <Tabs
           key={canManagePlacesAndSettings ? 'admin' : 'user'}
           value={activeTab}
@@ -1156,13 +968,6 @@ export default function ManagePage() {
             <Tabs.Tab value="equipment" leftSection={<IconBox size={16} />}>
               Equipment
             </Tabs.Tab>
-            {/* 🆕 Settings tab: SuperUser OR ITO-MAIN Head/OIC (matches API) */}
-            {(isSuperUser ||
-              (currentUser?.departmentCode === 'ITO-MAIN' && isHeadOrOIC(currentUser))) && (
-              <Tabs.Tab value="settings" leftSection={<IconSettings size={16} />}>
-                Settings
-              </Tabs.Tab>
-            )}
             {isSuperUser && (
               <Tabs.Tab value="approval-flow" leftSection={<IconGitBranch size={16} />}>
                 Approval Flow
@@ -1177,7 +982,6 @@ export default function ManagePage() {
                 color="blue"
                 icon={<IconInfoCircle size={16} />}
               >
-                {/* ... existing text ... */}
                 Add, edit, or deactivate venues available for facility reservations.
               </CollapsibleAlert>
               <PlacesTab currentUser={currentUser} />
@@ -1190,29 +994,10 @@ export default function ManagePage() {
               color="grape"
               icon={<IconInfoCircle size={16} />}
             >
-              {/* ... existing text ... */}
               Manage the equipment catalog. Head/OIC can only edit their own department&apos;s items.
             </CollapsibleAlert>
             <EquipmentTab currentUser={currentUser} settings={settings} />
           </Tabs.Panel>
-
-          {(isSuperUser ||
-            (currentUser?.departmentCode === 'ITO-MAIN' && isHeadOrOIC(currentUser))) && (
-            <Tabs.Panel value="settings" pt="md">
-              <CollapsibleAlert
-                title="FRF Submission Settings"
-                color="teal"
-                icon={<IconInfoCircle size={16} />}
-              >
-                Configure advance-day limits, VIP visibility, and manage-access per department.
-              </CollapsibleAlert>
-              <SettingsTab
-                currentUser={currentUser}
-                settings={settings}
-                onSettingsChange={setSettings}
-              />
-            </Tabs.Panel>
-          )}
 
           {isSuperUser && (
             <Tabs.Panel value="approval-flow" pt="md">

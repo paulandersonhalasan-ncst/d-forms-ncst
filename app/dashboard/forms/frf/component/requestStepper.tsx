@@ -356,7 +356,7 @@ export default function RequestStepper({
   // Use useEffect for side effects like fetching settings
   useEffect(() => {
     if (opened) {
-      fetch('/api/frf/settings')
+      fetch('/api/system/settings')
         .then(res => res.json())
         .then(data => {
           if (data.success) {

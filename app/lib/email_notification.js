@@ -2158,3 +2158,66 @@ export async function sendEmailChangedSecurityNotice(user, oldEmail, newEmail) {
 
   await sendEmailWithRetry({ to: oldEmail, subject, html });
 }
+
+// ==========================================
+// 🆕 LOGIN OTP EMAIL
+// ==========================================
+
+function maskEmail(email) {
+  if (!email) return '***';
+  const [local, domain] = email.split('@');
+  if (!local || !domain) return email;
+  if (local.length <= 2) return `${local[0]}***@${domain}`;
+  const shown = Math.min(local.length - 2, 3);
+  return `${local[0]}${'*'.repeat(shown)}${local[local.length - 1]}@${domain}`;
+}
+
+export async function sendLoginOtpEmail(user, code, expiresMin) {
+  if (!user?.email) return;
+
+  const maskedEmail = maskEmail(user.email);
+  const subject = `Your NCST D-Forms Login Code`;
+  const actionUrl = `${baseUrl}/login`;
+
+  const body = `
+    ${greetingBlock(`${user.fname} ${user.lname}`)}
+    ${bodyText(
+      `A login attempt was made to your NCST D-Forms account. Use the code below to complete the sign-in.`,
+    )}
+
+    <div style="margin: 20px 0; padding: 20px 24px; background: ${BRAND.navyLight}; border: 1px solid ${BRAND.navyMid}; border-radius: 8px; text-align: center;">
+      <div style="color: ${BRAND.gray}; font-size: 12px; font-weight: 600; letter-spacing: 0.4px; text-transform: uppercase; margin-bottom: 8px;">
+        Login Verification Code
+      </div>
+      <div style="font-size: 34px; font-weight: 800; letter-spacing: 10px; color: ${BRAND.navy}; font-family: 'Courier New', monospace;">
+        ${esc(code)}
+      </div>
+      <div style="color: ${BRAND.gray}; font-size: 11px; margin-top: 10px;">
+        Expires in ${esc(expiresMin)} minutes
+      </div>
+    </div>
+
+    ${bodyText(
+      `Sent to <b>${esc(maskedEmail)}</b>. If you didn't try to log in, <b>ignore this email</b> — your account is safe.`,
+    )}
+
+    <div style="margin: 16px 0; padding: 12px 16px; border-left: 3px solid ${BRAND.cream}; background: ${BRAND.creamBg}; border-radius: 4px;">
+      <div style="font-size: 12px; color: ${BRAND.creamDark}; line-height: 1.5;">
+        ⚠️ <b>Never share this code.</b> NCST D-Forms staff will never ask you for it.
+      </div>
+    </div>
+  `;
+
+  const html = renderEmailWrapper({
+    title: 'Login Verification Code',
+    icon: '🔐',
+    accentColor: BRAND.navyMid,
+    subtitle: esc(new Date().toLocaleString('en-US', { timeZone: 'Asia/Manila' })),
+    bodyContent: body,
+    actionUrl,
+    actionLabel: 'Open Login Page',
+    footerNote: 'Code is single-use and expires shortly.',
+  });
+
+  await sendEmailWithRetry({ to: user.email, subject, html });
+}

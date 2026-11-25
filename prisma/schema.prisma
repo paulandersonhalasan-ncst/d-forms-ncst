@@ -63,6 +63,7 @@ model User {
   packUpDoneReservations FacilityReservation[] @relation("PackUpDoneBy")
 
   emailChangeRequests EmailChangeRequest[]
+  loginOtps           LoginOtp[]
 
   backupExports  BackupExport[] @relation("BackupExports")
 }
@@ -636,27 +637,47 @@ enum DutyType {
   ASSISTANT
 }
 
-model FormSettings {
+model SystemSettings {
   id                     String   @id @default("single")
+
+  // ── FRF (migrated from FormSettings) ──
   minAdvanceDaysRegular  Int      @default(7)
   minAdvanceDaysVIP      Int      @default(1)
   maxEventsPerDay        Int      @default(2)
-
   minRescheduleDays      Int      @default(3)
-
-  enableVipMode            Boolean @default(true)
-
-  // 🆕 Configurable VIP visibility. SuperUser always sees VIP regardless.
+  enableVipMode          Boolean  @default(true)
   vipVisibleDepartments  String[] @default(["PSMO/FMO", "ITO-MAIN"])
-
-  // 🆕 Depts that own/lend equipment. Each dept Head/OIC can CRUD ONLY their own dept's equipment. Also grants /manage page access.
   equipmentLendingDepartments String[] @default(["ITO-MAIN", "PSMO/FMO", "OP", "CDO"])
-
-  // 🆕 Extra depts that can access /manage without owning equipment. Union with the lending list.
   manageAccessDepartments     String[] @default([])
-  
+
+  // ── 🆕 Login OTP + Testing Mode ──
+  loginTestingMode       Boolean  @default(false)
+  loginOtpExpiryMin      Int      @default(10)
+  loginOtpMaxAttempts    Int      @default(5)
+  loginOtpResendCooldown Int      @default(60)   // seconds
+
+  // ── 🆕 IOM (Memos) deadline configuration ──
+  iomRushDeadlineDays    Int      @default(3)    // RUSH: now + N days
+  iomUrgentDeadlineDays  Int      @default(7)    // URGENT: now + N days
+
   updatedAt              DateTime @updatedAt
   updatedBy              String?
+}
+
+// 🆕 One-time-passcodes for login (separate from EmailChangeRequest)
+model LoginOtp {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash    String
+  attempts    Int      @default(0)
+  expiresAt   DateTime
+  ipAddress   String?
+  userAgent   String?
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
 }
 
 // ==========================================

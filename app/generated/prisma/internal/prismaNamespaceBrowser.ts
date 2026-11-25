@@ -70,7 +70,8 @@ export const ModelName = {
   FacilityReservationDate: 'FacilityReservationDate',
   ApprovalSequence: 'ApprovalSequence',
   ApprovalSequenceStep: 'ApprovalSequenceStep',
-  FormSettings: 'FormSettings',
+  SystemSettings: 'SystemSettings',
+  LoginOtp: 'LoginOtp',
   PrivacySettings: 'PrivacySettings',
   BackupExport: 'BackupExport'
 } as const
@@ -427,7 +428,7 @@ export const ApprovalSequenceStepScalarFieldEnum = {
 export type ApprovalSequenceStepScalarFieldEnum = (typeof ApprovalSequenceStepScalarFieldEnum)[keyof typeof ApprovalSequenceStepScalarFieldEnum]
 
 
-export const FormSettingsScalarFieldEnum = {
+export const SystemSettingsScalarFieldEnum = {
   id: 'id',
   minAdvanceDaysRegular: 'minAdvanceDaysRegular',
   minAdvanceDaysVIP: 'minAdvanceDaysVIP',
@@ -437,11 +438,31 @@ export const FormSettingsScalarFieldEnum = {
   vipVisibleDepartments: 'vipVisibleDepartments',
   equipmentLendingDepartments: 'equipmentLendingDepartments',
   manageAccessDepartments: 'manageAccessDepartments',
+  loginTestingMode: 'loginTestingMode',
+  loginOtpExpiryMin: 'loginOtpExpiryMin',
+  loginOtpMaxAttempts: 'loginOtpMaxAttempts',
+  loginOtpResendCooldown: 'loginOtpResendCooldown',
+  iomRushDeadlineDays: 'iomRushDeadlineDays',
+  iomUrgentDeadlineDays: 'iomUrgentDeadlineDays',
   updatedAt: 'updatedAt',
   updatedBy: 'updatedBy'
 } as const
 
-export type FormSettingsScalarFieldEnum = (typeof FormSettingsScalarFieldEnum)[keyof typeof FormSettingsScalarFieldEnum]
+export type SystemSettingsScalarFieldEnum = (typeof SystemSettingsScalarFieldEnum)[keyof typeof SystemSettingsScalarFieldEnum]
+
+
+export const LoginOtpScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  codeHash: 'codeHash',
+  attempts: 'attempts',
+  expiresAt: 'expiresAt',
+  ipAddress: 'ipAddress',
+  userAgent: 'userAgent',
+  createdAt: 'createdAt'
+} as const
+
+export type LoginOtpScalarFieldEnum = (typeof LoginOtpScalarFieldEnum)[keyof typeof LoginOtpScalarFieldEnum]
 
 
 export const PrivacySettingsScalarFieldEnum = {

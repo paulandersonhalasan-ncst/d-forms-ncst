@@ -102,6 +102,11 @@ export async function proxy(request) {
     if (denied) return denied;
   }
 
+  if (request.nextUrl.pathname.startsWith('/dashboard/super/settings')) {
+    const denied = denyIfNotRole(['SuperUser']);
+    if (denied) return denied;
+  }
+
   if (request.nextUrl.pathname.startsWith('/dashboard/forms/frf/manage')) {
     if (!canAccessFRFManage()) {
       return NextResponse.redirect(unauthorizedURL);

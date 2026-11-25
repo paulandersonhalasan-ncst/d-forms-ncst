@@ -298,6 +298,7 @@ export type UserWhereInput = {
   facilityAssignments?: Prisma.FacilityAssignmentListRelationFilter
   packUpDoneReservations?: Prisma.FacilityReservationListRelationFilter
   emailChangeRequests?: Prisma.EmailChangeRequestListRelationFilter
+  loginOtps?: Prisma.LoginOtpListRelationFilter
   backupExports?: Prisma.BackupExportListRelationFilter
 }
 
@@ -332,6 +333,7 @@ export type UserOrderByWithRelationInput = {
   facilityAssignments?: Prisma.FacilityAssignmentOrderByRelationAggregateInput
   packUpDoneReservations?: Prisma.FacilityReservationOrderByRelationAggregateInput
   emailChangeRequests?: Prisma.EmailChangeRequestOrderByRelationAggregateInput
+  loginOtps?: Prisma.LoginOtpOrderByRelationAggregateInput
   backupExports?: Prisma.BackupExportOrderByRelationAggregateInput
 }
 
@@ -369,6 +371,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   facilityAssignments?: Prisma.FacilityAssignmentListRelationFilter
   packUpDoneReservations?: Prisma.FacilityReservationListRelationFilter
   emailChangeRequests?: Prisma.EmailChangeRequestListRelationFilter
+  loginOtps?: Prisma.LoginOtpListRelationFilter
   backupExports?: Prisma.BackupExportListRelationFilter
 }, "id" | "email" | "resetToken">
 
@@ -450,6 +453,7 @@ export type UserCreateInput = {
   facilityAssignments?: Prisma.FacilityAssignmentCreateNestedManyWithoutUserInput
   packUpDoneReservations?: Prisma.FacilityReservationCreateNestedManyWithoutPackUpDoneByInput
   emailChangeRequests?: Prisma.EmailChangeRequestCreateNestedManyWithoutUserInput
+  loginOtps?: Prisma.LoginOtpCreateNestedManyWithoutUserInput
   backupExports?: Prisma.BackupExportCreateNestedManyWithoutCreatedByInput
 }
 
@@ -483,6 +487,7 @@ export type UserUncheckedCreateInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUncheckedCreateNestedManyWithoutUserInput
   packUpDoneReservations?: Prisma.FacilityReservationUncheckedCreateNestedManyWithoutPackUpDoneByInput
   emailChangeRequests?: Prisma.EmailChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  loginOtps?: Prisma.LoginOtpUncheckedCreateNestedManyWithoutUserInput
   backupExports?: Prisma.BackupExportUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
@@ -516,6 +521,7 @@ export type UserUpdateInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUpdateManyWithoutUserNestedInput
   packUpDoneReservations?: Prisma.FacilityReservationUpdateManyWithoutPackUpDoneByNestedInput
   emailChangeRequests?: Prisma.EmailChangeRequestUpdateManyWithoutUserNestedInput
+  loginOtps?: Prisma.LoginOtpUpdateManyWithoutUserNestedInput
   backupExports?: Prisma.BackupExportUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -549,6 +555,7 @@ export type UserUncheckedUpdateInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUncheckedUpdateManyWithoutUserNestedInput
   packUpDoneReservations?: Prisma.FacilityReservationUncheckedUpdateManyWithoutPackUpDoneByNestedInput
   emailChangeRequests?: Prisma.EmailChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  loginOtps?: Prisma.LoginOtpUncheckedUpdateManyWithoutUserNestedInput
   backupExports?: Prisma.BackupExportUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -931,6 +938,20 @@ export type UserUpdateOneRequiredWithoutFacilityAssignmentsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutFacilityAssignmentsInput, Prisma.UserUpdateWithoutFacilityAssignmentsInput>, Prisma.UserUncheckedUpdateWithoutFacilityAssignmentsInput>
 }
 
+export type UserCreateNestedOneWithoutLoginOtpsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLoginOtpsInput, Prisma.UserUncheckedCreateWithoutLoginOtpsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLoginOtpsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutLoginOtpsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutLoginOtpsInput, Prisma.UserUncheckedCreateWithoutLoginOtpsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutLoginOtpsInput
+  upsert?: Prisma.UserUpsertWithoutLoginOtpsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutLoginOtpsInput, Prisma.UserUpdateWithoutLoginOtpsInput>, Prisma.UserUncheckedUpdateWithoutLoginOtpsInput>
+}
+
 export type UserCreateNestedOneWithoutBackupExportsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutBackupExportsInput, Prisma.UserUncheckedCreateWithoutBackupExportsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutBackupExportsInput
@@ -974,6 +995,7 @@ export type UserCreateWithoutEmailChangeRequestsInput = {
   approvalsPerformed?: Prisma.FacilityApprovalCreateNestedManyWithoutPerformedByInput
   facilityAssignments?: Prisma.FacilityAssignmentCreateNestedManyWithoutUserInput
   packUpDoneReservations?: Prisma.FacilityReservationCreateNestedManyWithoutPackUpDoneByInput
+  loginOtps?: Prisma.LoginOtpCreateNestedManyWithoutUserInput
   backupExports?: Prisma.BackupExportCreateNestedManyWithoutCreatedByInput
 }
 
@@ -1006,6 +1028,7 @@ export type UserUncheckedCreateWithoutEmailChangeRequestsInput = {
   approvalsPerformed?: Prisma.FacilityApprovalUncheckedCreateNestedManyWithoutPerformedByInput
   facilityAssignments?: Prisma.FacilityAssignmentUncheckedCreateNestedManyWithoutUserInput
   packUpDoneReservations?: Prisma.FacilityReservationUncheckedCreateNestedManyWithoutPackUpDoneByInput
+  loginOtps?: Prisma.LoginOtpUncheckedCreateNestedManyWithoutUserInput
   backupExports?: Prisma.BackupExportUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
@@ -1054,6 +1077,7 @@ export type UserUpdateWithoutEmailChangeRequestsInput = {
   approvalsPerformed?: Prisma.FacilityApprovalUpdateManyWithoutPerformedByNestedInput
   facilityAssignments?: Prisma.FacilityAssignmentUpdateManyWithoutUserNestedInput
   packUpDoneReservations?: Prisma.FacilityReservationUpdateManyWithoutPackUpDoneByNestedInput
+  loginOtps?: Prisma.LoginOtpUpdateManyWithoutUserNestedInput
   backupExports?: Prisma.BackupExportUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -1086,6 +1110,7 @@ export type UserUncheckedUpdateWithoutEmailChangeRequestsInput = {
   approvalsPerformed?: Prisma.FacilityApprovalUncheckedUpdateManyWithoutPerformedByNestedInput
   facilityAssignments?: Prisma.FacilityAssignmentUncheckedUpdateManyWithoutUserNestedInput
   packUpDoneReservations?: Prisma.FacilityReservationUncheckedUpdateManyWithoutPackUpDoneByNestedInput
+  loginOtps?: Prisma.LoginOtpUncheckedUpdateManyWithoutUserNestedInput
   backupExports?: Prisma.BackupExportUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -1118,6 +1143,7 @@ export type UserCreateWithoutDepartmentInput = {
   facilityAssignments?: Prisma.FacilityAssignmentCreateNestedManyWithoutUserInput
   packUpDoneReservations?: Prisma.FacilityReservationCreateNestedManyWithoutPackUpDoneByInput
   emailChangeRequests?: Prisma.EmailChangeRequestCreateNestedManyWithoutUserInput
+  loginOtps?: Prisma.LoginOtpCreateNestedManyWithoutUserInput
   backupExports?: Prisma.BackupExportCreateNestedManyWithoutCreatedByInput
 }
 
@@ -1150,6 +1176,7 @@ export type UserUncheckedCreateWithoutDepartmentInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUncheckedCreateNestedManyWithoutUserInput
   packUpDoneReservations?: Prisma.FacilityReservationUncheckedCreateNestedManyWithoutPackUpDoneByInput
   emailChangeRequests?: Prisma.EmailChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  loginOtps?: Prisma.LoginOtpUncheckedCreateNestedManyWithoutUserInput
   backupExports?: Prisma.BackupExportUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
@@ -1232,6 +1259,7 @@ export type UserCreateWithoutActivity_logsInput = {
   facilityAssignments?: Prisma.FacilityAssignmentCreateNestedManyWithoutUserInput
   packUpDoneReservations?: Prisma.FacilityReservationCreateNestedManyWithoutPackUpDoneByInput
   emailChangeRequests?: Prisma.EmailChangeRequestCreateNestedManyWithoutUserInput
+  loginOtps?: Prisma.LoginOtpCreateNestedManyWithoutUserInput
   backupExports?: Prisma.BackupExportCreateNestedManyWithoutCreatedByInput
 }
 
@@ -1264,6 +1292,7 @@ export type UserUncheckedCreateWithoutActivity_logsInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUncheckedCreateNestedManyWithoutUserInput
   packUpDoneReservations?: Prisma.FacilityReservationUncheckedCreateNestedManyWithoutPackUpDoneByInput
   emailChangeRequests?: Prisma.EmailChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  loginOtps?: Prisma.LoginOtpUncheckedCreateNestedManyWithoutUserInput
   backupExports?: Prisma.BackupExportUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
@@ -1312,6 +1341,7 @@ export type UserUpdateWithoutActivity_logsInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUpdateManyWithoutUserNestedInput
   packUpDoneReservations?: Prisma.FacilityReservationUpdateManyWithoutPackUpDoneByNestedInput
   emailChangeRequests?: Prisma.EmailChangeRequestUpdateManyWithoutUserNestedInput
+  loginOtps?: Prisma.LoginOtpUpdateManyWithoutUserNestedInput
   backupExports?: Prisma.BackupExportUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -1344,6 +1374,7 @@ export type UserUncheckedUpdateWithoutActivity_logsInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUncheckedUpdateManyWithoutUserNestedInput
   packUpDoneReservations?: Prisma.FacilityReservationUncheckedUpdateManyWithoutPackUpDoneByNestedInput
   emailChangeRequests?: Prisma.EmailChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  loginOtps?: Prisma.LoginOtpUncheckedUpdateManyWithoutUserNestedInput
   backupExports?: Prisma.BackupExportUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -1376,6 +1407,7 @@ export type UserCreateWithoutReceived_notifInput = {
   facilityAssignments?: Prisma.FacilityAssignmentCreateNestedManyWithoutUserInput
   packUpDoneReservations?: Prisma.FacilityReservationCreateNestedManyWithoutPackUpDoneByInput
   emailChangeRequests?: Prisma.EmailChangeRequestCreateNestedManyWithoutUserInput
+  loginOtps?: Prisma.LoginOtpCreateNestedManyWithoutUserInput
   backupExports?: Prisma.BackupExportCreateNestedManyWithoutCreatedByInput
 }
 
@@ -1408,6 +1440,7 @@ export type UserUncheckedCreateWithoutReceived_notifInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUncheckedCreateNestedManyWithoutUserInput
   packUpDoneReservations?: Prisma.FacilityReservationUncheckedCreateNestedManyWithoutPackUpDoneByInput
   emailChangeRequests?: Prisma.EmailChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  loginOtps?: Prisma.LoginOtpUncheckedCreateNestedManyWithoutUserInput
   backupExports?: Prisma.BackupExportUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
@@ -1445,6 +1478,7 @@ export type UserCreateWithoutSent_notifInput = {
   facilityAssignments?: Prisma.FacilityAssignmentCreateNestedManyWithoutUserInput
   packUpDoneReservations?: Prisma.FacilityReservationCreateNestedManyWithoutPackUpDoneByInput
   emailChangeRequests?: Prisma.EmailChangeRequestCreateNestedManyWithoutUserInput
+  loginOtps?: Prisma.LoginOtpCreateNestedManyWithoutUserInput
   backupExports?: Prisma.BackupExportCreateNestedManyWithoutCreatedByInput
 }
 
@@ -1477,6 +1511,7 @@ export type UserUncheckedCreateWithoutSent_notifInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUncheckedCreateNestedManyWithoutUserInput
   packUpDoneReservations?: Prisma.FacilityReservationUncheckedCreateNestedManyWithoutPackUpDoneByInput
   emailChangeRequests?: Prisma.EmailChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  loginOtps?: Prisma.LoginOtpUncheckedCreateNestedManyWithoutUserInput
   backupExports?: Prisma.BackupExportUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
@@ -1525,6 +1560,7 @@ export type UserUpdateWithoutReceived_notifInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUpdateManyWithoutUserNestedInput
   packUpDoneReservations?: Prisma.FacilityReservationUpdateManyWithoutPackUpDoneByNestedInput
   emailChangeRequests?: Prisma.EmailChangeRequestUpdateManyWithoutUserNestedInput
+  loginOtps?: Prisma.LoginOtpUpdateManyWithoutUserNestedInput
   backupExports?: Prisma.BackupExportUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -1557,6 +1593,7 @@ export type UserUncheckedUpdateWithoutReceived_notifInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUncheckedUpdateManyWithoutUserNestedInput
   packUpDoneReservations?: Prisma.FacilityReservationUncheckedUpdateManyWithoutPackUpDoneByNestedInput
   emailChangeRequests?: Prisma.EmailChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  loginOtps?: Prisma.LoginOtpUncheckedUpdateManyWithoutUserNestedInput
   backupExports?: Prisma.BackupExportUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -1600,6 +1637,7 @@ export type UserUpdateWithoutSent_notifInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUpdateManyWithoutUserNestedInput
   packUpDoneReservations?: Prisma.FacilityReservationUpdateManyWithoutPackUpDoneByNestedInput
   emailChangeRequests?: Prisma.EmailChangeRequestUpdateManyWithoutUserNestedInput
+  loginOtps?: Prisma.LoginOtpUpdateManyWithoutUserNestedInput
   backupExports?: Prisma.BackupExportUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -1632,6 +1670,7 @@ export type UserUncheckedUpdateWithoutSent_notifInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUncheckedUpdateManyWithoutUserNestedInput
   packUpDoneReservations?: Prisma.FacilityReservationUncheckedUpdateManyWithoutPackUpDoneByNestedInput
   emailChangeRequests?: Prisma.EmailChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  loginOtps?: Prisma.LoginOtpUncheckedUpdateManyWithoutUserNestedInput
   backupExports?: Prisma.BackupExportUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -1664,6 +1703,7 @@ export type UserCreateWithoutLogin_logsInput = {
   facilityAssignments?: Prisma.FacilityAssignmentCreateNestedManyWithoutUserInput
   packUpDoneReservations?: Prisma.FacilityReservationCreateNestedManyWithoutPackUpDoneByInput
   emailChangeRequests?: Prisma.EmailChangeRequestCreateNestedManyWithoutUserInput
+  loginOtps?: Prisma.LoginOtpCreateNestedManyWithoutUserInput
   backupExports?: Prisma.BackupExportCreateNestedManyWithoutCreatedByInput
 }
 
@@ -1696,6 +1736,7 @@ export type UserUncheckedCreateWithoutLogin_logsInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUncheckedCreateNestedManyWithoutUserInput
   packUpDoneReservations?: Prisma.FacilityReservationUncheckedCreateNestedManyWithoutPackUpDoneByInput
   emailChangeRequests?: Prisma.EmailChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  loginOtps?: Prisma.LoginOtpUncheckedCreateNestedManyWithoutUserInput
   backupExports?: Prisma.BackupExportUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
@@ -1744,6 +1785,7 @@ export type UserUpdateWithoutLogin_logsInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUpdateManyWithoutUserNestedInput
   packUpDoneReservations?: Prisma.FacilityReservationUpdateManyWithoutPackUpDoneByNestedInput
   emailChangeRequests?: Prisma.EmailChangeRequestUpdateManyWithoutUserNestedInput
+  loginOtps?: Prisma.LoginOtpUpdateManyWithoutUserNestedInput
   backupExports?: Prisma.BackupExportUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -1776,6 +1818,7 @@ export type UserUncheckedUpdateWithoutLogin_logsInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUncheckedUpdateManyWithoutUserNestedInput
   packUpDoneReservations?: Prisma.FacilityReservationUncheckedUpdateManyWithoutPackUpDoneByNestedInput
   emailChangeRequests?: Prisma.EmailChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  loginOtps?: Prisma.LoginOtpUncheckedUpdateManyWithoutUserNestedInput
   backupExports?: Prisma.BackupExportUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -1808,6 +1851,7 @@ export type UserCreateWithoutMemosCreatedInput = {
   facilityAssignments?: Prisma.FacilityAssignmentCreateNestedManyWithoutUserInput
   packUpDoneReservations?: Prisma.FacilityReservationCreateNestedManyWithoutPackUpDoneByInput
   emailChangeRequests?: Prisma.EmailChangeRequestCreateNestedManyWithoutUserInput
+  loginOtps?: Prisma.LoginOtpCreateNestedManyWithoutUserInput
   backupExports?: Prisma.BackupExportCreateNestedManyWithoutCreatedByInput
 }
 
@@ -1840,6 +1884,7 @@ export type UserUncheckedCreateWithoutMemosCreatedInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUncheckedCreateNestedManyWithoutUserInput
   packUpDoneReservations?: Prisma.FacilityReservationUncheckedCreateNestedManyWithoutPackUpDoneByInput
   emailChangeRequests?: Prisma.EmailChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  loginOtps?: Prisma.LoginOtpUncheckedCreateNestedManyWithoutUserInput
   backupExports?: Prisma.BackupExportUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
@@ -1888,6 +1933,7 @@ export type UserUpdateWithoutMemosCreatedInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUpdateManyWithoutUserNestedInput
   packUpDoneReservations?: Prisma.FacilityReservationUpdateManyWithoutPackUpDoneByNestedInput
   emailChangeRequests?: Prisma.EmailChangeRequestUpdateManyWithoutUserNestedInput
+  loginOtps?: Prisma.LoginOtpUpdateManyWithoutUserNestedInput
   backupExports?: Prisma.BackupExportUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -1920,6 +1966,7 @@ export type UserUncheckedUpdateWithoutMemosCreatedInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUncheckedUpdateManyWithoutUserNestedInput
   packUpDoneReservations?: Prisma.FacilityReservationUncheckedUpdateManyWithoutPackUpDoneByNestedInput
   emailChangeRequests?: Prisma.EmailChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  loginOtps?: Prisma.LoginOtpUncheckedUpdateManyWithoutUserNestedInput
   backupExports?: Prisma.BackupExportUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -1952,6 +1999,7 @@ export type UserCreateWithoutFacilityRequestsInput = {
   facilityAssignments?: Prisma.FacilityAssignmentCreateNestedManyWithoutUserInput
   packUpDoneReservations?: Prisma.FacilityReservationCreateNestedManyWithoutPackUpDoneByInput
   emailChangeRequests?: Prisma.EmailChangeRequestCreateNestedManyWithoutUserInput
+  loginOtps?: Prisma.LoginOtpCreateNestedManyWithoutUserInput
   backupExports?: Prisma.BackupExportCreateNestedManyWithoutCreatedByInput
 }
 
@@ -1984,6 +2032,7 @@ export type UserUncheckedCreateWithoutFacilityRequestsInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUncheckedCreateNestedManyWithoutUserInput
   packUpDoneReservations?: Prisma.FacilityReservationUncheckedCreateNestedManyWithoutPackUpDoneByInput
   emailChangeRequests?: Prisma.EmailChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  loginOtps?: Prisma.LoginOtpUncheckedCreateNestedManyWithoutUserInput
   backupExports?: Prisma.BackupExportUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
@@ -2021,6 +2070,7 @@ export type UserCreateWithoutOcmEditsInput = {
   facilityAssignments?: Prisma.FacilityAssignmentCreateNestedManyWithoutUserInput
   packUpDoneReservations?: Prisma.FacilityReservationCreateNestedManyWithoutPackUpDoneByInput
   emailChangeRequests?: Prisma.EmailChangeRequestCreateNestedManyWithoutUserInput
+  loginOtps?: Prisma.LoginOtpCreateNestedManyWithoutUserInput
   backupExports?: Prisma.BackupExportCreateNestedManyWithoutCreatedByInput
 }
 
@@ -2053,6 +2103,7 @@ export type UserUncheckedCreateWithoutOcmEditsInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUncheckedCreateNestedManyWithoutUserInput
   packUpDoneReservations?: Prisma.FacilityReservationUncheckedCreateNestedManyWithoutPackUpDoneByInput
   emailChangeRequests?: Prisma.EmailChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  loginOtps?: Prisma.LoginOtpUncheckedCreateNestedManyWithoutUserInput
   backupExports?: Prisma.BackupExportUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
@@ -2090,6 +2141,7 @@ export type UserCreateWithoutPackUpDoneReservationsInput = {
   approvalsPerformed?: Prisma.FacilityApprovalCreateNestedManyWithoutPerformedByInput
   facilityAssignments?: Prisma.FacilityAssignmentCreateNestedManyWithoutUserInput
   emailChangeRequests?: Prisma.EmailChangeRequestCreateNestedManyWithoutUserInput
+  loginOtps?: Prisma.LoginOtpCreateNestedManyWithoutUserInput
   backupExports?: Prisma.BackupExportCreateNestedManyWithoutCreatedByInput
 }
 
@@ -2122,6 +2174,7 @@ export type UserUncheckedCreateWithoutPackUpDoneReservationsInput = {
   approvalsPerformed?: Prisma.FacilityApprovalUncheckedCreateNestedManyWithoutPerformedByInput
   facilityAssignments?: Prisma.FacilityAssignmentUncheckedCreateNestedManyWithoutUserInput
   emailChangeRequests?: Prisma.EmailChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  loginOtps?: Prisma.LoginOtpUncheckedCreateNestedManyWithoutUserInput
   backupExports?: Prisma.BackupExportUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
@@ -2170,6 +2223,7 @@ export type UserUpdateWithoutFacilityRequestsInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUpdateManyWithoutUserNestedInput
   packUpDoneReservations?: Prisma.FacilityReservationUpdateManyWithoutPackUpDoneByNestedInput
   emailChangeRequests?: Prisma.EmailChangeRequestUpdateManyWithoutUserNestedInput
+  loginOtps?: Prisma.LoginOtpUpdateManyWithoutUserNestedInput
   backupExports?: Prisma.BackupExportUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -2202,6 +2256,7 @@ export type UserUncheckedUpdateWithoutFacilityRequestsInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUncheckedUpdateManyWithoutUserNestedInput
   packUpDoneReservations?: Prisma.FacilityReservationUncheckedUpdateManyWithoutPackUpDoneByNestedInput
   emailChangeRequests?: Prisma.EmailChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  loginOtps?: Prisma.LoginOtpUncheckedUpdateManyWithoutUserNestedInput
   backupExports?: Prisma.BackupExportUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -2245,6 +2300,7 @@ export type UserUpdateWithoutOcmEditsInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUpdateManyWithoutUserNestedInput
   packUpDoneReservations?: Prisma.FacilityReservationUpdateManyWithoutPackUpDoneByNestedInput
   emailChangeRequests?: Prisma.EmailChangeRequestUpdateManyWithoutUserNestedInput
+  loginOtps?: Prisma.LoginOtpUpdateManyWithoutUserNestedInput
   backupExports?: Prisma.BackupExportUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -2277,6 +2333,7 @@ export type UserUncheckedUpdateWithoutOcmEditsInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUncheckedUpdateManyWithoutUserNestedInput
   packUpDoneReservations?: Prisma.FacilityReservationUncheckedUpdateManyWithoutPackUpDoneByNestedInput
   emailChangeRequests?: Prisma.EmailChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  loginOtps?: Prisma.LoginOtpUncheckedUpdateManyWithoutUserNestedInput
   backupExports?: Prisma.BackupExportUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -2320,6 +2377,7 @@ export type UserUpdateWithoutPackUpDoneReservationsInput = {
   approvalsPerformed?: Prisma.FacilityApprovalUpdateManyWithoutPerformedByNestedInput
   facilityAssignments?: Prisma.FacilityAssignmentUpdateManyWithoutUserNestedInput
   emailChangeRequests?: Prisma.EmailChangeRequestUpdateManyWithoutUserNestedInput
+  loginOtps?: Prisma.LoginOtpUpdateManyWithoutUserNestedInput
   backupExports?: Prisma.BackupExportUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -2352,6 +2410,7 @@ export type UserUncheckedUpdateWithoutPackUpDoneReservationsInput = {
   approvalsPerformed?: Prisma.FacilityApprovalUncheckedUpdateManyWithoutPerformedByNestedInput
   facilityAssignments?: Prisma.FacilityAssignmentUncheckedUpdateManyWithoutUserNestedInput
   emailChangeRequests?: Prisma.EmailChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  loginOtps?: Prisma.LoginOtpUncheckedUpdateManyWithoutUserNestedInput
   backupExports?: Prisma.BackupExportUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -2384,6 +2443,7 @@ export type UserCreateWithoutApprovalsPerformedInput = {
   facilityAssignments?: Prisma.FacilityAssignmentCreateNestedManyWithoutUserInput
   packUpDoneReservations?: Prisma.FacilityReservationCreateNestedManyWithoutPackUpDoneByInput
   emailChangeRequests?: Prisma.EmailChangeRequestCreateNestedManyWithoutUserInput
+  loginOtps?: Prisma.LoginOtpCreateNestedManyWithoutUserInput
   backupExports?: Prisma.BackupExportCreateNestedManyWithoutCreatedByInput
 }
 
@@ -2416,6 +2476,7 @@ export type UserUncheckedCreateWithoutApprovalsPerformedInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUncheckedCreateNestedManyWithoutUserInput
   packUpDoneReservations?: Prisma.FacilityReservationUncheckedCreateNestedManyWithoutPackUpDoneByInput
   emailChangeRequests?: Prisma.EmailChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  loginOtps?: Prisma.LoginOtpUncheckedCreateNestedManyWithoutUserInput
   backupExports?: Prisma.BackupExportUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
@@ -2464,6 +2525,7 @@ export type UserUpdateWithoutApprovalsPerformedInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUpdateManyWithoutUserNestedInput
   packUpDoneReservations?: Prisma.FacilityReservationUpdateManyWithoutPackUpDoneByNestedInput
   emailChangeRequests?: Prisma.EmailChangeRequestUpdateManyWithoutUserNestedInput
+  loginOtps?: Prisma.LoginOtpUpdateManyWithoutUserNestedInput
   backupExports?: Prisma.BackupExportUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -2496,6 +2558,7 @@ export type UserUncheckedUpdateWithoutApprovalsPerformedInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUncheckedUpdateManyWithoutUserNestedInput
   packUpDoneReservations?: Prisma.FacilityReservationUncheckedUpdateManyWithoutPackUpDoneByNestedInput
   emailChangeRequests?: Prisma.EmailChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  loginOtps?: Prisma.LoginOtpUncheckedUpdateManyWithoutUserNestedInput
   backupExports?: Prisma.BackupExportUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -2528,6 +2591,7 @@ export type UserCreateWithoutFacilityAssignmentsInput = {
   approvalsPerformed?: Prisma.FacilityApprovalCreateNestedManyWithoutPerformedByInput
   packUpDoneReservations?: Prisma.FacilityReservationCreateNestedManyWithoutPackUpDoneByInput
   emailChangeRequests?: Prisma.EmailChangeRequestCreateNestedManyWithoutUserInput
+  loginOtps?: Prisma.LoginOtpCreateNestedManyWithoutUserInput
   backupExports?: Prisma.BackupExportCreateNestedManyWithoutCreatedByInput
 }
 
@@ -2560,6 +2624,7 @@ export type UserUncheckedCreateWithoutFacilityAssignmentsInput = {
   approvalsPerformed?: Prisma.FacilityApprovalUncheckedCreateNestedManyWithoutPerformedByInput
   packUpDoneReservations?: Prisma.FacilityReservationUncheckedCreateNestedManyWithoutPackUpDoneByInput
   emailChangeRequests?: Prisma.EmailChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  loginOtps?: Prisma.LoginOtpUncheckedCreateNestedManyWithoutUserInput
   backupExports?: Prisma.BackupExportUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
@@ -2608,6 +2673,7 @@ export type UserUpdateWithoutFacilityAssignmentsInput = {
   approvalsPerformed?: Prisma.FacilityApprovalUpdateManyWithoutPerformedByNestedInput
   packUpDoneReservations?: Prisma.FacilityReservationUpdateManyWithoutPackUpDoneByNestedInput
   emailChangeRequests?: Prisma.EmailChangeRequestUpdateManyWithoutUserNestedInput
+  loginOtps?: Prisma.LoginOtpUpdateManyWithoutUserNestedInput
   backupExports?: Prisma.BackupExportUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -2638,6 +2704,155 @@ export type UserUncheckedUpdateWithoutFacilityAssignmentsInput = {
   facilityRequests?: Prisma.FacilityReservationUncheckedUpdateManyWithoutRequestorNestedInput
   ocmEdits?: Prisma.FacilityReservationUncheckedUpdateManyWithoutOcmEditedByNestedInput
   approvalsPerformed?: Prisma.FacilityApprovalUncheckedUpdateManyWithoutPerformedByNestedInput
+  packUpDoneReservations?: Prisma.FacilityReservationUncheckedUpdateManyWithoutPackUpDoneByNestedInput
+  emailChangeRequests?: Prisma.EmailChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  loginOtps?: Prisma.LoginOtpUncheckedUpdateManyWithoutUserNestedInput
+  backupExports?: Prisma.BackupExportUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserCreateWithoutLoginOtpsInput = {
+  id?: string
+  employee_id: string
+  email: string
+  password: string
+  fname: string
+  lname: string
+  role?: $Enums.Role
+  branch?: $Enums.SystemBranch
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  last_login?: Date | string | null
+  forgot_password?: boolean
+  resetToken?: string | null
+  resetTokenExpiry?: Date | string | null
+  oic_start?: string | null
+  oic_end?: string | null
+  disabled?: boolean
+  department: Prisma.DepartmentCreateNestedOneWithoutUsersInput
+  received_notif?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
+  sent_notif?: Prisma.NotificationCreateNestedManyWithoutSenderInput
+  login_logs?: Prisma.LoginLogCreateNestedManyWithoutUserInput
+  activity_logs?: Prisma.ActivityLogCreateNestedManyWithoutUserInput
+  memosCreated?: Prisma.MemoCreateNestedManyWithoutSenderInput
+  facilityRequests?: Prisma.FacilityReservationCreateNestedManyWithoutRequestorInput
+  ocmEdits?: Prisma.FacilityReservationCreateNestedManyWithoutOcmEditedByInput
+  approvalsPerformed?: Prisma.FacilityApprovalCreateNestedManyWithoutPerformedByInput
+  facilityAssignments?: Prisma.FacilityAssignmentCreateNestedManyWithoutUserInput
+  packUpDoneReservations?: Prisma.FacilityReservationCreateNestedManyWithoutPackUpDoneByInput
+  emailChangeRequests?: Prisma.EmailChangeRequestCreateNestedManyWithoutUserInput
+  backupExports?: Prisma.BackupExportCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserUncheckedCreateWithoutLoginOtpsInput = {
+  id?: string
+  employee_id: string
+  email: string
+  password: string
+  fname: string
+  lname: string
+  role?: $Enums.Role
+  branch?: $Enums.SystemBranch
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  departmentCode: string
+  last_login?: Date | string | null
+  forgot_password?: boolean
+  resetToken?: string | null
+  resetTokenExpiry?: Date | string | null
+  oic_start?: string | null
+  oic_end?: string | null
+  disabled?: boolean
+  received_notif?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
+  sent_notif?: Prisma.NotificationUncheckedCreateNestedManyWithoutSenderInput
+  login_logs?: Prisma.LoginLogUncheckedCreateNestedManyWithoutUserInput
+  activity_logs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutUserInput
+  memosCreated?: Prisma.MemoUncheckedCreateNestedManyWithoutSenderInput
+  facilityRequests?: Prisma.FacilityReservationUncheckedCreateNestedManyWithoutRequestorInput
+  ocmEdits?: Prisma.FacilityReservationUncheckedCreateNestedManyWithoutOcmEditedByInput
+  approvalsPerformed?: Prisma.FacilityApprovalUncheckedCreateNestedManyWithoutPerformedByInput
+  facilityAssignments?: Prisma.FacilityAssignmentUncheckedCreateNestedManyWithoutUserInput
+  packUpDoneReservations?: Prisma.FacilityReservationUncheckedCreateNestedManyWithoutPackUpDoneByInput
+  emailChangeRequests?: Prisma.EmailChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  backupExports?: Prisma.BackupExportUncheckedCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserCreateOrConnectWithoutLoginOtpsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutLoginOtpsInput, Prisma.UserUncheckedCreateWithoutLoginOtpsInput>
+}
+
+export type UserUpsertWithoutLoginOtpsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutLoginOtpsInput, Prisma.UserUncheckedUpdateWithoutLoginOtpsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutLoginOtpsInput, Prisma.UserUncheckedCreateWithoutLoginOtpsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutLoginOtpsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutLoginOtpsInput, Prisma.UserUncheckedUpdateWithoutLoginOtpsInput>
+}
+
+export type UserUpdateWithoutLoginOtpsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  employee_id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  fname?: Prisma.StringFieldUpdateOperationsInput | string
+  lname?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  branch?: Prisma.EnumSystemBranchFieldUpdateOperationsInput | $Enums.SystemBranch
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  last_login?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forgot_password?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  resetToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetTokenExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  department?: Prisma.DepartmentUpdateOneRequiredWithoutUsersNestedInput
+  received_notif?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
+  sent_notif?: Prisma.NotificationUpdateManyWithoutSenderNestedInput
+  login_logs?: Prisma.LoginLogUpdateManyWithoutUserNestedInput
+  activity_logs?: Prisma.ActivityLogUpdateManyWithoutUserNestedInput
+  memosCreated?: Prisma.MemoUpdateManyWithoutSenderNestedInput
+  facilityRequests?: Prisma.FacilityReservationUpdateManyWithoutRequestorNestedInput
+  ocmEdits?: Prisma.FacilityReservationUpdateManyWithoutOcmEditedByNestedInput
+  approvalsPerformed?: Prisma.FacilityApprovalUpdateManyWithoutPerformedByNestedInput
+  facilityAssignments?: Prisma.FacilityAssignmentUpdateManyWithoutUserNestedInput
+  packUpDoneReservations?: Prisma.FacilityReservationUpdateManyWithoutPackUpDoneByNestedInput
+  emailChangeRequests?: Prisma.EmailChangeRequestUpdateManyWithoutUserNestedInput
+  backupExports?: Prisma.BackupExportUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutLoginOtpsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  employee_id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  password?: Prisma.StringFieldUpdateOperationsInput | string
+  fname?: Prisma.StringFieldUpdateOperationsInput | string
+  lname?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumRoleFieldUpdateOperationsInput | $Enums.Role
+  branch?: Prisma.EnumSystemBranchFieldUpdateOperationsInput | $Enums.SystemBranch
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  departmentCode?: Prisma.StringFieldUpdateOperationsInput | string
+  last_login?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  forgot_password?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  resetToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resetTokenExpiry?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  received_notif?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
+  sent_notif?: Prisma.NotificationUncheckedUpdateManyWithoutSenderNestedInput
+  login_logs?: Prisma.LoginLogUncheckedUpdateManyWithoutUserNestedInput
+  activity_logs?: Prisma.ActivityLogUncheckedUpdateManyWithoutUserNestedInput
+  memosCreated?: Prisma.MemoUncheckedUpdateManyWithoutSenderNestedInput
+  facilityRequests?: Prisma.FacilityReservationUncheckedUpdateManyWithoutRequestorNestedInput
+  ocmEdits?: Prisma.FacilityReservationUncheckedUpdateManyWithoutOcmEditedByNestedInput
+  approvalsPerformed?: Prisma.FacilityApprovalUncheckedUpdateManyWithoutPerformedByNestedInput
+  facilityAssignments?: Prisma.FacilityAssignmentUncheckedUpdateManyWithoutUserNestedInput
   packUpDoneReservations?: Prisma.FacilityReservationUncheckedUpdateManyWithoutPackUpDoneByNestedInput
   emailChangeRequests?: Prisma.EmailChangeRequestUncheckedUpdateManyWithoutUserNestedInput
   backupExports?: Prisma.BackupExportUncheckedUpdateManyWithoutCreatedByNestedInput
@@ -2673,6 +2888,7 @@ export type UserCreateWithoutBackupExportsInput = {
   facilityAssignments?: Prisma.FacilityAssignmentCreateNestedManyWithoutUserInput
   packUpDoneReservations?: Prisma.FacilityReservationCreateNestedManyWithoutPackUpDoneByInput
   emailChangeRequests?: Prisma.EmailChangeRequestCreateNestedManyWithoutUserInput
+  loginOtps?: Prisma.LoginOtpCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutBackupExportsInput = {
@@ -2705,6 +2921,7 @@ export type UserUncheckedCreateWithoutBackupExportsInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUncheckedCreateNestedManyWithoutUserInput
   packUpDoneReservations?: Prisma.FacilityReservationUncheckedCreateNestedManyWithoutPackUpDoneByInput
   emailChangeRequests?: Prisma.EmailChangeRequestUncheckedCreateNestedManyWithoutUserInput
+  loginOtps?: Prisma.LoginOtpUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutBackupExportsInput = {
@@ -2753,6 +2970,7 @@ export type UserUpdateWithoutBackupExportsInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUpdateManyWithoutUserNestedInput
   packUpDoneReservations?: Prisma.FacilityReservationUpdateManyWithoutPackUpDoneByNestedInput
   emailChangeRequests?: Prisma.EmailChangeRequestUpdateManyWithoutUserNestedInput
+  loginOtps?: Prisma.LoginOtpUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutBackupExportsInput = {
@@ -2785,6 +3003,7 @@ export type UserUncheckedUpdateWithoutBackupExportsInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUncheckedUpdateManyWithoutUserNestedInput
   packUpDoneReservations?: Prisma.FacilityReservationUncheckedUpdateManyWithoutPackUpDoneByNestedInput
   emailChangeRequests?: Prisma.EmailChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  loginOtps?: Prisma.LoginOtpUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyDepartmentInput = {
@@ -2836,6 +3055,7 @@ export type UserUpdateWithoutDepartmentInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUpdateManyWithoutUserNestedInput
   packUpDoneReservations?: Prisma.FacilityReservationUpdateManyWithoutPackUpDoneByNestedInput
   emailChangeRequests?: Prisma.EmailChangeRequestUpdateManyWithoutUserNestedInput
+  loginOtps?: Prisma.LoginOtpUpdateManyWithoutUserNestedInput
   backupExports?: Prisma.BackupExportUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -2868,6 +3088,7 @@ export type UserUncheckedUpdateWithoutDepartmentInput = {
   facilityAssignments?: Prisma.FacilityAssignmentUncheckedUpdateManyWithoutUserNestedInput
   packUpDoneReservations?: Prisma.FacilityReservationUncheckedUpdateManyWithoutPackUpDoneByNestedInput
   emailChangeRequests?: Prisma.EmailChangeRequestUncheckedUpdateManyWithoutUserNestedInput
+  loginOtps?: Prisma.LoginOtpUncheckedUpdateManyWithoutUserNestedInput
   backupExports?: Prisma.BackupExportUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
@@ -2908,6 +3129,7 @@ export type UserCountOutputType = {
   facilityAssignments: number
   packUpDoneReservations: number
   emailChangeRequests: number
+  loginOtps: number
   backupExports: number
 }
 
@@ -2923,6 +3145,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   facilityAssignments?: boolean | UserCountOutputTypeCountFacilityAssignmentsArgs
   packUpDoneReservations?: boolean | UserCountOutputTypeCountPackUpDoneReservationsArgs
   emailChangeRequests?: boolean | UserCountOutputTypeCountEmailChangeRequestsArgs
+  loginOtps?: boolean | UserCountOutputTypeCountLoginOtpsArgs
   backupExports?: boolean | UserCountOutputTypeCountBackupExportsArgs
 }
 
@@ -3016,6 +3239,13 @@ export type UserCountOutputTypeCountEmailChangeRequestsArgs<ExtArgs extends runt
 /**
  * UserCountOutputType without action
  */
+export type UserCountOutputTypeCountLoginOtpsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.LoginOtpWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
 export type UserCountOutputTypeCountBackupExportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.BackupExportWhereInput
 }
@@ -3052,6 +3282,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   facilityAssignments?: boolean | Prisma.User$facilityAssignmentsArgs<ExtArgs>
   packUpDoneReservations?: boolean | Prisma.User$packUpDoneReservationsArgs<ExtArgs>
   emailChangeRequests?: boolean | Prisma.User$emailChangeRequestsArgs<ExtArgs>
+  loginOtps?: boolean | Prisma.User$loginOtpsArgs<ExtArgs>
   backupExports?: boolean | Prisma.User$backupExportsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
@@ -3135,6 +3366,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   facilityAssignments?: boolean | Prisma.User$facilityAssignmentsArgs<ExtArgs>
   packUpDoneReservations?: boolean | Prisma.User$packUpDoneReservationsArgs<ExtArgs>
   emailChangeRequests?: boolean | Prisma.User$emailChangeRequestsArgs<ExtArgs>
+  loginOtps?: boolean | Prisma.User$loginOtpsArgs<ExtArgs>
   backupExports?: boolean | Prisma.User$backupExportsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -3160,6 +3392,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     facilityAssignments: Prisma.$FacilityAssignmentPayload<ExtArgs>[]
     packUpDoneReservations: Prisma.$FacilityReservationPayload<ExtArgs>[]
     emailChangeRequests: Prisma.$EmailChangeRequestPayload<ExtArgs>[]
+    loginOtps: Prisma.$LoginOtpPayload<ExtArgs>[]
     backupExports: Prisma.$BackupExportPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -3587,6 +3820,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   facilityAssignments<T extends Prisma.User$facilityAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$facilityAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FacilityAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   packUpDoneReservations<T extends Prisma.User$packUpDoneReservationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$packUpDoneReservationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$FacilityReservationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   emailChangeRequests<T extends Prisma.User$emailChangeRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$emailChangeRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EmailChangeRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  loginOtps<T extends Prisma.User$loginOtpsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$loginOtpsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$LoginOtpPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   backupExports<T extends Prisma.User$backupExportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$backupExportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BackupExportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -4297,6 +4531,30 @@ export type User$emailChangeRequestsArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.EmailChangeRequestScalarFieldEnum | Prisma.EmailChangeRequestScalarFieldEnum[]
+}
+
+/**
+ * User.loginOtps
+ */
+export type User$loginOtpsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the LoginOtp
+   */
+  select?: Prisma.LoginOtpSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the LoginOtp
+   */
+  omit?: Prisma.LoginOtpOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.LoginOtpInclude<ExtArgs> | null
+  where?: Prisma.LoginOtpWhereInput
+  orderBy?: Prisma.LoginOtpOrderByWithRelationInput | Prisma.LoginOtpOrderByWithRelationInput[]
+  cursor?: Prisma.LoginOtpWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.LoginOtpScalarFieldEnum | Prisma.LoginOtpScalarFieldEnum[]
 }
 
 /**
