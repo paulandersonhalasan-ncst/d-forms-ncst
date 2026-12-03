@@ -43,7 +43,7 @@ export async function proxy(request) {
   // NOTE: Middleware runs on Edge Runtime — no DB access.
   // We do a COARSE check here (any Head/OIC/SuperUser), then the
   // /manage PAGE does the fine-grained per-dept check against
-  // FormSettings.equipmentLendingDepartments ∪ manageAccessDepartments.
+  // SystemSettings.equipmentLendingDepartments ∪ manageAccessDepartments.
   // ================================================
   const canAccessFRFManage = () => {
     if (!user) return false;

@@ -21,6 +21,8 @@ import {
 import { sendEmailWithRetry } from '../../lib/email_service';
 import bcrypt from 'bcrypt';
 
+import { getUploadConfig, validateFiles } from '../../lib/file_upload_guard';
+
 import { put, del } from '@vercel/blob';
 
 async function verifyPassword(plainPassword, storedHash, userId) {
@@ -63,6 +65,21 @@ async function getAuthenticatedUser(request) {
   }
 }
 
+function isHeadOrOIC(user) {
+  if (!user) return false;
+  const role = user.role?.toUpperCase();
+  if (role === 'DEPARTMENTHEAD' || role === 'DEPARTMENT_HEAD') return true;
+  if (user.oic_start && user.oic_end) {
+    try {
+      const now = new Date();
+      const s = new Date(user.oic_start);
+      const e = new Date(user.oic_end);
+      if (!isNaN(s.getTime()) && !isNaN(e.getTime()) && now >= s && now <= e) return true;
+    } catch {}
+  }
+  return false;
+}
+
 async function getDepartmentUsers(deptCode, roles) {
   return await prisma.user.findMany({
     where: {
@@ -74,14 +91,63 @@ async function getDepartmentUsers(deptCode, roles) {
 }
 
 // ==========================================
-// 1. GET ALL MEMOS WITH TRACKER STATS
+// 1. GET ALL MEMOS (WITH IDOR & DATA LEAK PROTECTION)
 // ==========================================
 export async function GET(request) {
   try {
+    const authenticatedUser = await getAuthenticatedUser(request);
+    if (!authenticatedUser) {
+      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+    }
+
+    const roleUpper = authenticatedUser.role?.toUpperCase() || '';
+    const isAdminOrSuper = ['ADMIN', 'SUPERUSER'].includes(roleUpper);
+    const userDept = authenticatedUser.departmentCode;
+
+    // 🆕 N7: draft visibility is configurable. Default = heads-only.
+    const settings = await prisma.systemSettings.findUnique({ where: { id: 'single' } });
+    const draftsVisibleToAll = settings?.iomDraftsVisibleToAllStaff ?? false;
+
+    const canSeeDeptForApproval =
+      draftsVisibleToAll || isHeadOrOIC(authenticatedUser);
+
+    // IDOR Filter: Admin/SuperUser sees all; regular users only see involved memos
+    const whereClause = isAdminOrSuper
+      ? {}
+      : {
+          OR: [
+            { senderId: authenticatedUser.id },
+            ...(userDept
+              ? [
+                  // Drafts pending approval — heads/OIC only, unless toggle is ON
+                  ...(canSeeDeptForApproval
+                    ? [{ senderDept: userDept, status: 'FOR_APPROVAL' }]
+                    : []),
+                  // Released memos sent to the user's department (exclude private DRAFT/FOR_APPROVAL)
+                  {
+                    status: { notIn: ['DRAFT', 'FOR_APPROVAL'] },
+                    recipients: { some: { departmentName: userDept } },
+                  },
+                ]
+              : []),
+          ],
+        };
+
     const memos = await prisma.memo.findMany({
+      where: whereClause,
       include: {
         recipients: true,
-        sender: true,
+        // Safe select: prevents password hash leak from User model
+        sender: {
+          select: {
+            id: true,
+            fname: true,
+            lname: true,
+            email: true,
+            departmentCode: true,
+            role: true,
+          },
+        },
         history: {
           orderBy: { createdAt: 'desc' },
           take: 1,
@@ -91,8 +157,8 @@ export async function GET(request) {
             performedByName: true,
             actorRole: true,
             departmentName: true,
-          }
-        }
+          },
+        },
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -160,22 +226,26 @@ export async function POST(request) {
     //   }
     // }
 
-    // File upload logic – Vercel Blob
-    const files = formData.getAll("memoAttachments");
+    // File upload logic – Validated + Vercel Blob
+    const rawFiles = formData.getAll("memoAttachments");
+    let validFiles = [];
+    try {
+      const iomConfig = await getUploadConfig('IOM');
+      validFiles = validateFiles(rawFiles, iomConfig);
+    } catch (fileErr) {
+      return NextResponse.json({ success: false, message: fileErr.message }, { status: 400 });
+    }
+
     let savedFilePaths = [];
-    if (files && files.length > 0) {
-      for (const file of files) {
-        if (file && file.size > 0) {
-          const cleanFilename = `memos/${Date.now()}-${Math.floor(Math.random() * 1000)}-${file.name.replace(/[^a-zA-Z0-9.\-_]/g, "_")}`;
-          const blob = await put(cleanFilename, file, {
-            access: 'public',
-            addRandomSuffix: true,
-            token: process.env.DMSBLOB_READ_WRITE_TOKEN,
-            storeId: process.env.DMSBLOB_STORE_ID
-          });
-          savedFilePaths.push(blob.url);
-        }
-      }
+    for (const file of validFiles) {
+      const cleanFilename = `memos/${Date.now()}-${Math.floor(Math.random() * 1000)}-${file.name.replace(/[^a-zA-Z0-9.\-_]/g, "_")}`;
+      const blob = await put(cleanFilename, file, {
+        access: 'public',
+        addRandomSuffix: true,
+        token: process.env.DMSBLOB_READ_WRITE_TOKEN,
+        storeId: process.env.DMSBLOB_STORE_ID,
+      });
+      savedFilePaths.push(blob.url);
     }
 
     const userDept = authenticatedUser.departmentCode || "GEN";
@@ -479,52 +549,48 @@ export async function PATCH(request) {
       //   }
       // }
 
-      // Process attachments (recipient resolve) – Vercel Blob
-      const files = formData.getAll("attachments");
-      if (files && files.length > 0 && files[0] instanceof File) {
-        for (const file of files) {
-          if (file.size === 0) continue;
-          const uniquePrefix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
-          const cleanFileName = file.name.replace(/[^a-zA-Z0-9.-]/g, "_");
-          const blobPath = `memos/${uniquePrefix}-${cleanFileName}`;
-          const blob = await put(blobPath, file, {
-            access: 'public',
-            addRandomSuffix: true,
-          });
-          attachmentPaths.push(blob.url);
-        }
+      const iomConfig = await getUploadConfig('IOM');
+
+      // 1. Validate & upload recipient resolve attachments
+      const rawAttachments = formData.getAll("attachments");
+      let validAttachments = [];
+      try {
+        validAttachments = validateFiles(rawAttachments, iomConfig);
+      } catch (fileErr) {
+        return NextResponse.json({ success: false, message: fileErr.message }, { status: 400 });
       }
 
-      // Process headNewAttachments (from SuperEditModal)
-      // const headNewAttachments = formData.getAll("headNewAttachments");
-      // if (headNewAttachments && headNewAttachments.length > 0) {
-      //   const uploadDir = path.join(process.cwd(), "public", "memos");
-      //   await mkdir(uploadDir, { recursive: true });
-      //   for (const file of headNewAttachments) {
-      //     if (file instanceof File && file.size > 0 && typeof file.arrayBuffer === 'function') {
-      //       const bytes = await file.arrayBuffer();
-      //       const buffer = Buffer.from(bytes);
-      //       const cleanFilename = `${Date.now()}-${Math.floor(Math.random() * 1000)}-${file.name.replace(/[^a-zA-Z0-9.\-_]/g, "_")}`;
-      //       await writeFile(path.join(uploadDir, cleanFilename), buffer);
-      //       attachmentPaths.push(`/memos/${cleanFilename}`);
-      //     }
-      //   }
-      // }
-      // Process headNewAttachments (from SuperEditModal) – Vercel Blob
-      const headNewAttachments = formData.getAll("headNewAttachments");
-      if (headNewAttachments && headNewAttachments.length > 0) {
-        for (const file of headNewAttachments) {
-          if (file instanceof File && file.size > 0) {
-            const cleanFilename = `memos/${Date.now()}-${Math.floor(Math.random() * 1000)}-${file.name.replace(/[^a-zA-Z0-9.\-_]/g, "_")}`;
-            const blob = await put(cleanFilename, file, {
-              access: 'public',
-              addRandomSuffix: true,
-              token: process.env.DMSBLOB_READ_WRITE_TOKEN,
-            storeId: process.env.DMSBLOB_STORE_ID
-            });
-            attachmentPaths.push(blob.url);
-          }
-        }
+      for (const file of validAttachments) {
+        const uniquePrefix = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
+        const cleanFileName = file.name.replace(/[^a-zA-Z0-9.-]/g, "_");
+        const blobPath = `memos/${uniquePrefix}-${cleanFileName}`;
+        const blob = await put(blobPath, file, {
+          access: 'public',
+          addRandomSuffix: true,
+          token: process.env.DMSBLOB_READ_WRITE_TOKEN,
+          storeId: process.env.DMSBLOB_STORE_ID,
+        });
+        attachmentPaths.push(blob.url);
+      }
+
+      // 2. Validate & upload headNewAttachments (SuperEdit / Drafts)
+      const rawHeadAttachments = formData.getAll("headNewAttachments");
+      let validHeadAttachments = [];
+      try {
+        validHeadAttachments = validateFiles(rawHeadAttachments, iomConfig);
+      } catch (fileErr) {
+        return NextResponse.json({ success: false, message: fileErr.message }, { status: 400 });
+      }
+
+      for (const file of validHeadAttachments) {
+        const cleanFilename = `memos/${Date.now()}-${Math.floor(Math.random() * 1000)}-${file.name.replace(/[^a-zA-Z0-9.\-_]/g, "_")}`;
+        const blob = await put(cleanFilename, file, {
+          access: 'public',
+          addRandomSuffix: true,
+          token: process.env.DMSBLOB_READ_WRITE_TOKEN,
+          storeId: process.env.DMSBLOB_STORE_ID,
+        });
+        attachmentPaths.push(blob.url);
       }
     } else {
       const body = await request.json();

@@ -354,6 +354,17 @@ function KanbanBoard({
   );
 }
 
+
+
+// 🆕 HTML escape helper for print flow (XSS-safe interpolation)
+const esc = (s: unknown): string =>
+  String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
 const formatManilaDateTime = (dateVal: string | Date | undefined): string => {
   if (!dateVal) return 'N/A';
   const d = typeof dateVal === 'string' ? new Date(dateVal) : dateVal;
@@ -1328,7 +1339,7 @@ export default function IOMDashboardPage() {
       if (!printWindow) return;
 
       const recipientDepts =
-        memo.recipients?.map((r) => `${r.departmentName} [${r.status}]`).join(', ') || 'None';
+        memo.recipients?.map((r) => `${esc(r.departmentName)} [${esc(r.status)}]`).join(', ') || 'None';
 
       const latestHistory = memo.history && memo.history.length > 0 ? memo.history[0] : null;
       // const latestRemarkHtml = latestHistory?.remarks ? `
@@ -1350,7 +1361,7 @@ export default function IOMDashboardPage() {
       const headNoteHtml = printHeadNote ? `
         <div style="margin-top:16px;padding:10px 14px;border-left:3px solid #70438a;background-color:#fcf8ff;">
           <strong>Department Head Notes:</strong>
-          <div style="white-space:pre-wrap;">${printHeadNote}</div>
+          <div style="white-space:pre-wrap;">${esc(printHeadNote)}</div>
         </div>
       ` : '';
 
@@ -1364,7 +1375,7 @@ export default function IOMDashboardPage() {
                   .map((path) => {
                     const fileName =
                       path.split('/').pop()?.replace(/^\d+-(\d+-)?/, '') || 'Unnamed Attachment';
-                    return `<li style="margin-bottom:2px;">${fileName}</li>`;
+                    return `<li style="margin-bottom:2px;">${esc(fileName)}</li>`;
                   })
                   .join('')}
               </ol>
@@ -1436,28 +1447,28 @@ export default function IOMDashboardPage() {
                 }
 
                 const performerInfo = performerName
-                  ? `<div style="font-size:10px;color:#666;margin-top:2px;border-left:2px solid #666;padding-left:5px;"><b>PERFORMED BY:</b> ${performerName} (${performerRole})</div>`
+                  ? `<div style="font-size:10px;color:#666;margin-top:2px;border-left:2px solid #666;padding-left:5px;"><b>PERFORMED BY:</b> ${esc(performerName)} (${esc(performerRole)})</div>`
                   : '';
 
                 const closedByInfo =
                   rec.status === 'CLOSED' && rec.closedByName
-                    ? `<div style="font-size:10px;color:#666;margin-top:2px;border-left:2px solid #666;padding-left:5px;"><b>CLOSED BY:</b> ${rec.closedByName}</div>`
+                    ? `<div style="font-size:10px;color:#666;margin-top:2px;border-left:2px solid #666;padding-left:5px;"><b>CLOSED BY:</b> ${esc(rec.closedByName)}</div>`
                     : '';
 
                 return `
                   <tr style="border-bottom:1px dashed #000;page-break-inside:avoid;">
-                    <td style="padding:6px 4px;font-weight:bold;vertical-align:top;">${rec.departmentName}</td>
+                    <td style="padding:6px 4px;font-weight:bold;vertical-align:top;">${esc(rec.departmentName)}</td>
                     <td style="padding:6px 4px;vertical-align:top;">
                       <span style="padding:1px 6px;border:1px solid #000;font-size:11px;font-weight:bold;display:inline-block;background-color:${
                         rec.status === 'CLOSED' ? '#e6f7e6' : 
                         rec.status === 'DENIED' ? '#ffe6e6' : 
                         rec.status === 'COMPLETED' ? '#e6f0ff' : 
                         'transparent'
-                      };">${rec.status}</span>
+                      };">${esc(rec.status)}</span>
                     </td>
                     <td style="padding:6px 4px;font-size:12px;vertical-align:top;word-break:break-word;">
-                      <div style="font-weight:500;margin-bottom:4px;white-space:pre-wrap;">${latestRemark || '--'}</div>
-                      ${formattedTimestamp ? `<div style="font-size:10px;color:#444;margin-top:2px;border-left:2px solid #000;padding-left:5px;"><b>${actionLabel} AT:</b> ${formattedTimestamp}</div>` : ''}
+                      <div style="font-weight:500;margin-bottom:4px;white-space:pre-wrap;">${esc(latestRemark || '--')}</div>
+                      ${formattedTimestamp ? `<div style="font-size:10px;color:#444;margin-top:2px;border-left:2px solid #000;padding-left:5px;"><b>${esc(actionLabel)} AT:</b> ${formattedTimestamp}</div>` : ''}
                       ${performerInfo}
                       ${closedByInfo}
                     </td>
@@ -1533,18 +1544,18 @@ export default function IOMDashboardPage() {
           <body>
             <div class="header">NCST D-FORMS | INTER-OFFICE MEMORANDUM<br>==========================</div>
             <table class="meta-table">
-              <tr><td class="meta-label">REF ID:</td><td><strong>${memo.referenceId || 'DRAFT (PENDING APPROVAL)'}</strong></td></tr>
-              <tr><td class="meta-label">DATE CREATED:</td><td>${new Date(memo.createdAt).toLocaleString()}</td></tr>
-              <tr><td class="meta-label">FROM (SENDER):</td><td>${memo.senderName} (${memo.senderDept}) ${memo.isRevisedByHead ? '[Amended by Head]' : ''}</td></tr>
+              <tr><td class="meta-label">REF ID:</td><td><strong>${esc(memo.referenceId || 'DRAFT (PENDING APPROVAL)')}</strong></td></tr>
+              <tr><td class="meta-label">DATE CREATED:</td><td>${esc(new Date(memo.createdAt).toLocaleString())}</td></tr>
+              <tr><td class="meta-label">FROM (SENDER):</td><td>${esc(memo.senderName)} (${esc(memo.senderDept)}) ${memo.isRevisedByHead ? '[Amended by Head]' : ''}</td></tr>
               <tr><td class="meta-label">TO (TARGET):</td><td>${recipientDepts}</td></tr>
-              <tr><td class="meta-label">PRIORITY:</td><td>[${memo.priority}]</td></tr>
-              <tr><td class="meta-label">PURPOSE:</td><td>${memo.purpose || 'N/A'}</td></tr>
-              <tr><td class="meta-label">SUBJECT:</td><td><strong>${printSubject}</strong></td></tr>
+              <tr><td class="meta-label">PRIORITY:</td><td>[${esc(memo.priority)}]</td></tr>
+              <tr><td class="meta-label">PURPOSE:</td><td>${esc(memo.purpose || 'N/A')}</td></tr>
+              <tr><td class="meta-label">SUBJECT:</td><td><strong>${esc(printSubject)}</strong></td></tr>
             </table>
             
             ${headNoteHtml}
             
-            <div class="content-box">${memo.content.replace(/\n/g, '<br>')}</div>
+            <div class="content-box">${esc(memo.content).replace(/\n/g, '<br>')}</div>
             
             
             

@@ -4,13 +4,13 @@ import { logActivity } from "../../../lib/logger";
 import { SignJWT } from "jose";
 import { sendFailedLoginAlert, sendLoginOtpEmail } from '../../../lib/email_notification';
 import bcrypt from 'bcrypt';
+import { randomInt } from 'crypto';
 
 // ── Helpers ────────────────────────────────────────
 async function getSettings() {
   const s = await prisma.systemSettings.findUnique({ where: { id: 'single' } });
-  console.log('System settings: ', s);
   return {
-    loginTestingMode:       s?.loginTestingMode       ?? true,
+    loginTestingMode:       s?.loginTestingMode       ?? false,
     loginOtpExpiryMin:      s?.loginOtpExpiryMin      ?? 10,
     loginOtpMaxAttempts:    s?.loginOtpMaxAttempts    ?? 5,
     loginOtpResendCooldown: s?.loginOtpResendCooldown ?? 60,
@@ -63,12 +63,11 @@ function appendSessionCookie(response, token) {
 
 // ── POST /api/auth/login ──────────────────────────
 export async function POST(request) {
-  const ip = request.headers.get('x-forwarded-for') || '127.0.0.1';
+  const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || '127.0.0.1';
   const ua = request.headers.get('user-agent') || null;
 
   try {
     const body = await request.json();
-    console.log('Login request body:', body);
     const rawIdentifier = String(body.identifier || body.email || '').trim();
     const password = String(body.password || '');
 
@@ -86,11 +85,11 @@ export async function POST(request) {
       candidates = await prisma.user.findMany({ where: { email: identifier } });
     } else {
       candidates = await prisma.user.findMany({ where: { email: identifier } });
+      //candidates = await prisma.user.findMany({ where: { employee_id: identifier } }); BACKUP
     }
 
     // ── Case A: no user found ──
     if (candidates.length === 0) {
-      console.warn(`Login attempt with non-existent identifier: ${identifier}`);
       await prisma.loginLog.create({
         data: { email: identifier, status: 'FAILURE', ip_address: ip },
       });
@@ -122,24 +121,90 @@ export async function POST(request) {
 
     // ── Case B: password mismatch ──
     if (!authenticatedUser) {
+      const FAILED_WINDOW_MS = 15 * 60 * 1000;  // 15-min rolling window
+      const MAX_ATTEMPTS = 5;
+      const WARN_AT      = MAX_ATTEMPTS - 1;    // 4th attempt → warning
+
       let maxFailedAttempts = 0;
       for (const u of candidates) {
         await prisma.loginLog.create({
           data: { email: u.email, status: 'FAILURE', ip_address: ip },
         });
+
+        // 🆕 Reset-on-success: only count failures AFTER the last SUCCESS
+        // (or last 15 min, whichever is more recent)
+        const lastSuccess = await prisma.loginLog.findFirst({
+          where: { email: u.email, status: 'SUCCESS' },
+          orderBy: { attempted_at: 'desc' },
+          select: { attempted_at: true },
+        });
+
+        const windowStart = Date.now() - FAILED_WINDOW_MS;
+        const sinceMs = lastSuccess
+          ? Math.max(windowStart, new Date(lastSuccess.attempted_at).getTime())
+          : windowStart;
+
         const failed = await prisma.loginLog.count({
           where: {
             email: u.email,
             status: 'FAILURE',
-            attempted_at: { gte: new Date(Date.now() - 10 * 60 * 1000) },
+            attempted_at: { gte: new Date(sinceMs) },
           },
         });
         if (failed > maxFailedAttempts) maxFailedAttempts = failed;
-        if (failed >= 5) {
-          try { await sendFailedLoginAlert(u, failed, ip); }
+      }
+
+      // 🔒 LOCKOUT: reached max → disable account(s) + alert
+      if (maxFailedAttempts >= MAX_ATTEMPTS) {
+        for (const u of candidates) {
+          if (!u.disabled) {
+            await prisma.user
+              .update({ where: { id: u.id }, data: { disabled: true } })
+              .catch((e) => console.error('lock user fail:', e));
+          }
+          try { await sendFailedLoginAlert(u, maxFailedAttempts, ip); }
           catch (err) { console.error('send alert fail:', err); }
         }
+        try {
+          await logActivity({
+            req: request, userId: null, email: identifier,
+            action: 'LOGIN_ACCOUNT_LOCKED',
+            details: JSON.stringify({ failedAttempts: maxFailedAttempts, ip }),
+          });
+        } catch (err) { console.error('log fail:', err); }
+
+        return Response.json({
+          success: false,
+          message: 'Account locked due to too many failed login attempts. Please contact your administrator to unlock.',
+          locked: true,
+          failedAttempts: maxFailedAttempts,
+        }, { status: 423 }); // 423 = Locked
       }
+
+      // ⚠️ WARNING: next wrong attempt will lock — notify admin early
+      if (maxFailedAttempts >= WARN_AT) {
+        for (const u of candidates) {
+          try { await sendFailedLoginAlert(u, maxFailedAttempts, ip); }
+          catch (err) { console.error('send alert fail:', err); }
+        }
+        try {
+          await logActivity({
+            req: request, userId: null, email: identifier,
+            action: 'LOGIN_FAILURE_WARNING',
+            details: JSON.stringify({ failedAttempts: maxFailedAttempts, ip, warning: true }),
+          });
+        } catch (err) { console.error('log fail:', err); }
+
+        return Response.json({
+          success: false,
+          message: 'Invalid credentials. Warning: one more failed attempt will lock your account.',
+          warning: true,
+          failedAttempts: maxFailedAttempts,
+          remainingAttempts: MAX_ATTEMPTS - maxFailedAttempts,
+        }, { status: 401 });
+      }
+
+      // ❌ Normal failure (attempts 1–3)
       try {
         await logActivity({
           req: request, userId: null, email: identifier,
@@ -152,7 +217,7 @@ export async function POST(request) {
         success: false,
         message: 'Invalid credentials',
         failedAttempts: maxFailedAttempts,
-        alertTriggered: maxFailedAttempts >= 5,
+        remainingAttempts: MAX_ATTEMPTS - maxFailedAttempts,
       }, { status: 401 });
     }
 
@@ -206,7 +271,7 @@ export async function POST(request) {
     // Clear previous pending OTPs for this user
     await prisma.loginOtp.deleteMany({ where: { userId: authenticatedUser.id } });
 
-    const code = String(Math.floor(100000 + Math.random() * 900000));
+    const code = String(randomInt(100000, 1000000));
     const codeHash = await bcrypt.hash(code, 10);
     const expiresAt = new Date(Date.now() + settings.loginOtpExpiryMin * 60 * 1000);
 

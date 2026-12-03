@@ -701,9 +701,9 @@ export async function POST(request) {
   // ==========================================
   if (scopes.includes('system') && settingsMode === 'overwrite') {
     try {
-      if (Array.isArray(data.formSettings) && data.formSettings.length > 0) {
-        const s = data.formSettings[0];
-        await prisma.formSettings.upsert({
+      if (Array.isArray(data.systemSettings) && data.systemSettings.length > 0) {
+        const s = data.systemSettings[0];
+        await prisma.systemSettings.upsert({
           where: { id: 'single' },
           create: {
             id: 'single',

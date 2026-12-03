@@ -54,7 +54,7 @@ export async function GET(request) {
   }
 
   try {
-    const settings = await prisma.formSettings.findFirst();
+    const settings = await prisma.systemSettings.findFirst();
     // If no settings record exists, return defaults
     if (!settings) {
       return NextResponse.json({
@@ -168,7 +168,7 @@ export async function PUT(request) {
     }
 
   try {
-    const settings = await prisma.formSettings.upsert({
+    const settings = await prisma.systemSettings.upsert({
       where: { id: 'single' },
       update: {
         minAdvanceDaysRegular,

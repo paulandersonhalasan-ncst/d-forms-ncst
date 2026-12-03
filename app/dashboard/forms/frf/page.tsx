@@ -346,11 +346,30 @@ export default function FRFDashboardPage() {
   }, [focusId, focusedCardId, router]);
 
   const handlePrintFRF = (reservation: FacilityReservation) => {
+    const escapeHtml = (val: unknown): string => {
+      if (val === null || val === undefined) return '';
+      return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    };
+
+    const sanitizeUrl = (url: unknown): string => {
+      if (typeof url !== 'string') return '';
+      const trimmed = url.trim();
+      if (trimmed.startsWith('https://') || trimmed.startsWith('http://') || trimmed.startsWith('/')) {
+        return escapeHtml(trimmed);
+      }
+      return '';
+    };
+
     const toDate = (val: unknown): Date => {
       if (val instanceof Date) return val;
       if (typeof val === 'string') return new Date(val);
       if (typeof val === 'number') return new Date(val);
-      return new Date(); // fallback
+      return new Date();
     };
 
     const printWindow = window.open('', '_blank', 'width=900,height=700');
@@ -359,120 +378,119 @@ export default function FRFDashboardPage() {
     const formatDate = (dateVal: string | Date): string => {
       if (!dateVal) return 'N/A';
       const d = typeof dateVal === 'string' ? new Date(dateVal) : dateVal;
-      return d.toLocaleString();
+      return escapeHtml(d.toLocaleString());
     };
 
     const formatDateOnly = (dateVal: string | Date): string => {
       if (!dateVal) return 'N/A';
       const d = typeof dateVal === 'string' ? new Date(dateVal) : dateVal;
-      return d.toLocaleDateString('en-US', {
-        month: 'long',
-        day: 'numeric',
-        year: 'numeric',
-      });
+      return escapeHtml(
+        d.toLocaleDateString('en-US', {
+          month: 'long',
+          day: 'numeric',
+          year: 'numeric',
+        })
+      );
     };
 
     const formatTimeOnly = (dateVal: string | Date): string => {
       if (!dateVal) return 'N/A';
       const d = typeof dateVal === 'string' ? new Date(dateVal) : dateVal;
-      return d.toLocaleTimeString('en-US', {
-        hour: 'numeric',
-        minute: '2-digit',
-        hour12: true,
-      });
+      return escapeHtml(
+        d.toLocaleTimeString('en-US', {
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true,
+        })
+      );
     };
 
-    // 🆕 Count revision rounds for header badge
-    const revisionRoundCount = (reservation.approvals || [])
-      .filter((a) => !!a.revisionReason).length;
-    const revisionResolvedCount = (reservation.approvals || [])
-      .filter((a) => !!a.revisionReason && a.status === 'APPROVED').length;
+    const revisionRoundCount = (reservation.approvals || []).filter((a) => !!a.revisionReason).length;
+    const revisionResolvedCount = (reservation.approvals || []).filter(
+      (a) => !!a.revisionReason && a.status === 'APPROVED'
+    ).length;
 
     const renderApprovalsTable = (approvals: FacilityApproval[], title: string) => {
       if (!approvals || approvals.length === 0) return '';
       const sorted = [...approvals].sort((a, b) => a.stepOrder - b.stepOrder);
-      const rows = sorted.map(approval => {
-        const statusLabel = approval.status === 'ACKNOWLEDGED' && approval.remarks?.includes('Noted by')
-          ? 'Noted'
-          : approval.status;
-        const performer = approval.performedBy 
-          ? `${approval.performedBy.fname} ${approval.performedBy.lname}` 
-          : approval.performedById 
-          ? `User ${approval.performedById}` 
-          : '—';
-        const performedAt = approval.performedAt ? formatDate(approval.performedAt) : '—';
-        const remark = approval.remarks || approval.revisionReason || '—';
+      const rows = sorted
+        .map((approval) => {
+          const statusLabel =
+            approval.status === 'ACKNOWLEDGED' && approval.remarks?.includes('Noted by')
+              ? 'Noted'
+              : escapeHtml(approval.status);
+          const performer = approval.performedBy
+            ? `${escapeHtml(approval.performedBy.fname)} ${escapeHtml(approval.performedBy.lname)}`
+            : approval.performedById
+            ? `User ${escapeHtml(approval.performedById)}`
+            : '—';
+          const performedAt = approval.performedAt ? formatDate(approval.performedAt) : '—';
+          const remark = escapeHtml(approval.remarks || approval.revisionReason || '—');
 
-        // 🆕 Revision badge — three states:
-        //   1. Historical (already resolved) → reason + requested-at + resolved-at
-        //   2. Currently pending revision    → requested-at sub-line under reason
-        //   3. None                          → no badge
-        let revisionBadgeHtml = '';
+          let revisionBadgeHtml = '';
 
-        if (approval.revisionReason && approval.status !== 'REVISION_REQUESTED') {
-          // ── Historical: revised then resolved
-          const requestedOn = approval.revisionRequestedAt
-            ? formatDate(approval.revisionRequestedAt)
-            : null;
-          const resolvedOn = approval.performedAt
-            ? formatDate(approval.performedAt)
-            : null;
-          const resolvedBy = performer !== '—' ? performer : null;
+          if (approval.revisionReason && approval.status !== 'REVISION_REQUESTED') {
+            const requestedOn = approval.revisionRequestedAt ? formatDate(approval.revisionRequestedAt) : null;
+            const resolvedOn = approval.performedAt ? formatDate(approval.performedAt) : null;
+            const resolvedBy = performer !== '—' ? performer : null;
 
-          revisionBadgeHtml = `
-            <div style="margin-top: 4px; padding: 4px 8px; background: #fff3cd; border-left: 3px solid #ffc107; border-radius: 3px; font-size: 10px; line-height: 1.5;">
-              <div style="color: #856404;">
-                <b>Revision requested${requestedOn ? ` on ${requestedOn}` : ''}:</b> ${approval.revisionReason}
-              </div>
-              <div style="color: #155724; margin-top: 2px;">
-                <b>Marked resolved${resolvedOn ? ` on ${resolvedOn}` : ''}${resolvedBy ? ` by ${resolvedBy} ` : ''}</b>
-              </div>
-            </div>
-          `;
-        } else if (approval.status === 'REVISION_REQUESTED') {
-          // ── Currently awaiting revision: show requested-at context
-          const requestedOn = approval.revisionRequestedAt
-            ? formatDate(approval.revisionRequestedAt)
-            : null;
-          const requestedBy = performer !== '—' ? performer : null;
-
-          if (requestedOn || requestedBy) {
             revisionBadgeHtml = `
-              <div style="margin-top: 4px; font-size: 10px; color: #856404;">
-                <b>Requested${requestedOn ? ` on ${requestedOn}` : ''}${requestedBy ? ` by ${requestedBy}` : ''}</b>
+              <div style="margin-top: 4px; padding: 4px 8px; background: #fff3cd; border-left: 3px solid #ffc107; border-radius: 3px; font-size: 10px; line-height: 1.5;">
+                <div style="color: #856404;">
+                  <b>Revision requested${requestedOn ? ` on ${requestedOn}` : ''}:</b> ${escapeHtml(approval.revisionReason)}
+                </div>
+                <div style="color: #155724; margin-top: 2px;">
+                  <b>Marked resolved${resolvedOn ? ` on ${resolvedOn}` : ''}${resolvedBy ? ` by ${resolvedBy} ` : ''}</b>
+                </div>
               </div>
             `;
-          }
-        }
+          } else if (approval.status === 'REVISION_REQUESTED') {
+            const requestedOn = approval.revisionRequestedAt ? formatDate(approval.revisionRequestedAt) : null;
+            const requestedBy = performer !== '—' ? performer : null;
 
-        return `
-          <tr style="border-bottom: 1px dashed #ccc;">
-            <td style="padding: 6px 8px; font-weight: 600;">${approval.departmentCode}</td>
-            <td style="padding: 6px 8px;">
-              <span style="padding: 2px 8px; border-radius: 4px; font-size: 11px; background: ${
-                approval.status === 'APPROVED' ? '#d4edda' :
-                approval.status === 'ACKNOWLEDGED' && approval.remarks?.includes('Noted by') ? '#d1ecf1' :
-                approval.status === 'ACKNOWLEDGED' ? '#cce5ff' :
-                approval.status === 'REJECTED' ? '#f8d7da' :
-                approval.status === 'REVISION_REQUESTED' ? '#fff3cd' :
-                '#e9ecef'
-              };">
-                ${statusLabel}
-              </span>
-            </td>
-            <td style="padding: 6px 8px; font-size: 12px;">${performer}</td>
-            <td style="padding: 6px 8px; font-size: 11px; color: #666;">${performedAt}</td>
-            <td style="padding: 6px 8px; font-size: 12px; max-width: 200px; word-wrap: break-word;">
-              ${remark}
-              ${revisionBadgeHtml}
-            </td>
-          </tr>
-        `;
-      }).join('');
+            if (requestedOn || requestedBy) {
+              revisionBadgeHtml = `
+                <div style="margin-top: 4px; font-size: 10px; color: #856404;">
+                  <b>Requested${requestedOn ? ` on ${requestedOn}` : ''}${requestedBy ? ` by ${requestedBy}` : ''}</b>
+                </div>
+              `;
+            }
+          }
+
+          return `
+            <tr style="border-bottom: 1px dashed #ccc;">
+              <td style="padding: 6px 8px; font-weight: 600;">${escapeHtml(approval.departmentCode)}</td>
+              <td style="padding: 6px 8px;">
+                <span style="padding: 2px 8px; border-radius: 4px; font-size: 11px; background: ${
+                  approval.status === 'APPROVED'
+                    ? '#d4edda'
+                    : approval.status === 'ACKNOWLEDGED' && approval.remarks?.includes('Noted by')
+                    ? '#d1ecf1'
+                    : approval.status === 'ACKNOWLEDGED'
+                    ? '#cce5ff'
+                    : approval.status === 'REJECTED'
+                    ? '#f8d7da'
+                    : approval.status === 'REVISION_REQUESTED'
+                    ? '#fff3cd'
+                    : '#e9ecef'
+                };">
+                  ${statusLabel}
+                </span>
+              </td>
+              <td style="padding: 6px 8px; font-size: 12px;">${performer}</td>
+              <td style="padding: 6px 8px; font-size: 11px; color: #666;">${performedAt}</td>
+              <td style="padding: 6px 8px; font-size: 12px; max-width: 200px; word-wrap: break-word;">
+                ${remark}
+                ${revisionBadgeHtml}
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
 
       return `
         <div class="section">
-          <div class="section-title">${title}</div>
+          <div class="section-title">${escapeHtml(title)}</div>
           <table>
             <thead>
               <tr>
@@ -489,30 +507,37 @@ export default function FRFDashboardPage() {
       `;
     };
 
-    // Build event dates HTML
-    const datesHtml = reservation.dates.map((d, i) => `
+    const datesHtml = reservation.dates
+      .map(
+        (d, i) => `
       <div style="margin: 6px 0; padding: 4px 8px; border-left: 3px solid #010203; background: #f8f9fa;">
         <div style="font-weight: 600; font-size: 13px;">Date ${i + 1}: ${formatDateOnly(d.eventStart)}</div>
         <div style="font-size: 12px; margin-top: 2px;">
           <b>Setup:</b> ${formatTimeOnly(d.setupTime)} &bull;
           <b>Event:</b> ${formatTimeOnly(d.eventStart)} – ${formatTimeOnly(d.eventEnd)} &bull;
           <b>Pack-up:</b> ${formatTimeOnly(d.teardownTime)}
-          <b>Place:</b> ${d.place?.name || d.placeOther || 'N/A'}
+          <b>Place:</b> ${escapeHtml(d.place?.name || d.placeOther || 'N/A')}
         </div>
       </div>
-    `).join('');
+    `
+      )
+      .join('');
 
-    // Equipment table
-    const equipmentRows = reservation.equipmentRequests.length > 0
-      ? reservation.equipmentRequests.map((eq, idx) => `
+    const equipmentRows =
+      reservation.equipmentRequests.length > 0
+        ? reservation.equipmentRequests
+            .map(
+              (eq, idx) => `
         <tr style="border-bottom: 1px dashed #ccc;">
           <td style="padding: 4px 8px; text-align: center; font-size: 12px;">${idx + 1}</td>
-          <td style="padding: 4px 8px; font-size: 12px;">${eq.equipment.name}</td>
-          <td style="padding: 4px 8px; font-size: 12px;">${eq.equipment.departmentCode}</td>
-          <td style="padding: 4px 8px; text-align: center; font-size: 12px;">${eq.quantityRequested}</td>
+          <td style="padding: 4px 8px; font-size: 12px;">${escapeHtml(eq.equipment.name)}</td>
+          <td style="padding: 4px 8px; font-size: 12px;">${escapeHtml(eq.equipment.departmentCode)}</td>
+          <td style="padding: 4px 8px; text-align: center; font-size: 12px;">${escapeHtml(eq.quantityRequested)}</td>
         </tr>
-      `).join('')
-      : `<tr><td colspan="4" style="padding: 8px; text-align: center; font-style: italic; color: #999;">No equipment requested</td></tr>`;
+      `
+            )
+            .join('')
+        : `<tr><td colspan="4" style="padding: 8px; text-align: center; font-style: italic; color: #999;">No equipment requested</td></tr>`;
 
     const equipmentTable = `
       <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 4px;">
@@ -528,9 +553,9 @@ export default function FRFDashboardPage() {
       </table>
     `;
 
-    // Assignments HTML (as a table)
-    const assignmentsHtml = reservation.assignments.length > 0
-      ? `
+    const assignmentsHtml =
+      reservation.assignments.length > 0
+        ? `
         <table style="width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px;">
           <thead>
             <tr style="border-bottom: 2px solid #000;">
@@ -544,26 +569,28 @@ export default function FRFDashboardPage() {
             </tr>
           </thead>
           <tbody>
-            ${reservation.assignments.map(ass => {
-              const dutyTypeLabel = ass.dutyType === 'SETUP'
-                ? 'Setup'
-                : ass.dutyType === 'TEARDOWN'
-                ? 'Pack-up'
-                : ass.dutyType === 'OPERATOR'
-                ? 'Operator'
-                : ass.dutyType === 'ASSISTANT'
-                ? 'Assistant'
-                : ass.dutyType;
-              const dateStr = formatDateOnly(ass.dutyStart);
-              const notes = ass.notes ? ass.notes : '—';
-              const otLabel = ass.isOvertime
-                ? `<span style="padding: 2px 6px; border-radius: 3px; font-size: 10px; font-weight: 700; background: #d4edda; color: #155724;">OT</span>`
-                : '—';
-              return `
+            ${reservation.assignments
+              .map((ass) => {
+                const dutyTypeLabel =
+                  ass.dutyType === 'SETUP'
+                    ? 'Setup'
+                    : ass.dutyType === 'TEARDOWN'
+                    ? 'Pack-up'
+                    : ass.dutyType === 'OPERATOR'
+                    ? 'Operator'
+                    : ass.dutyType === 'ASSISTANT'
+                    ? 'Assistant'
+                    : escapeHtml(ass.dutyType);
+                const dateStr = formatDateOnly(ass.dutyStart);
+                const notes = ass.notes ? escapeHtml(ass.notes) : '—';
+                const otLabel = ass.isOvertime
+                  ? `<span style="padding: 2px 6px; border-radius: 3px; font-size: 10px; font-weight: 700; background: #d4edda; color: #155724;">OT</span>`
+                  : '—';
+                return `
                 <tr style="border-bottom: 1px dashed #ccc;">
                   <td style="padding: 4px 8px; font-size: 12px;">${dateStr}</td>
                   <td style="padding: 4px 8px; font-size: 12px; font-weight: 600;">
-                    ${ass.user.fname} ${ass.user.lname}
+                    ${escapeHtml(ass.user.fname)} ${escapeHtml(ass.user.lname)}
                   </td>
                   <td style="padding: 4px 8px; font-size: 12px;">${dutyTypeLabel}</td>
                   <td style="padding: 4px 8px; font-size: 12px; text-align: center;">${otLabel}</td>
@@ -574,84 +601,100 @@ export default function FRFDashboardPage() {
                   </td>
                 </tr>
               `;
-            }).join('')}
+              })
+              .join('')}
           </tbody>
         </table>
       `
-      : `<div style="color: #999; font-style: italic; font-size: 12px;">No staff assigned</div>`;
+        : `<div style="color: #999; font-style: italic; font-size: 12px;">No staff assigned</div>`;
 
-    const eventTitle = reservation.eventName || '—';
+    const eventTitle = escapeHtml(reservation.eventName || '—');
 
     const getUniqueVenues = (dates: DateEntry[]): string => {
       const venueMap = new Map<string, string>();
-      dates.forEach(d => {
+      dates.forEach((d) => {
         const raw = d.place?.name || d.placeOther || 'TBA';
         const normalized = raw.trim().toLowerCase();
         if (!venueMap.has(normalized)) {
           venueMap.set(normalized, raw.trim());
         }
       });
-      return Array.from(venueMap.values()).join(', ');
+      return escapeHtml(Array.from(venueMap.values()).join(', '));
     };
 
-    // --- Approval sections ---
     let approvalSectionsHtml = '';
     if (reservation.isReschedule && reservation.originalApprovals && reservation.originalApprovals.length > 0) {
       approvalSectionsHtml += renderApprovalsTable(reservation.originalApprovals, 'Original Approval Flow');
       approvalSectionsHtml += `<div style="margin: 16px 0; border-bottom: 2px dashed #ccc;"></div>`;
     }
-    approvalSectionsHtml += renderApprovalsTable(reservation.approvals, reservation.isReschedule ? 'New Approval Flow (Reschedule)' : 'Approval Flow');
+    approvalSectionsHtml += renderApprovalsTable(
+      reservation.approvals,
+      reservation.isReschedule ? 'New Approval Flow (Reschedule)' : 'Approval Flow'
+    );
 
-    // Inside handlePrintFRF
     let originalDatesHtml = '';
     if (reservation.isReschedule && reservation.originalDates && reservation.originalDates.length > 0) {
       originalDatesHtml = `
         <div class="section">
           <div class="section-title">Original Event Dates (Before Reschedule)</div>
-          ${reservation.originalDates.map((d: OriginalDateEntry, i) => {
-            const placeName = (typeof d.place === 'object' && d.place && 'name' in d.place) ? d.place.name : (d.placeOther || 'N/A');
-            return `
+          ${reservation.originalDates
+            .map((d: OriginalDateEntry, i) => {
+              const placeName =
+                typeof d.place === 'object' && d.place && 'name' in d.place
+                  ? d.place.name
+                  : d.placeOther || 'N/A';
+              return `
               <div style="margin: 6px 0; padding: 4px 8px; border-left: 3px solid #000000; background: #fff8e1;">
                 <div style="font-weight: 600; font-size: 13px;">Date ${i + 1}: ${formatDateOnly(toDate(d.date))}</div>
                 <div style="font-size: 12px; margin-top: 2px;">
                   <b>Setup:</b> ${formatTimeOnly(toDate(d.setupTime))} &bull;
                   <b>Event:</b> ${formatTimeOnly(toDate(d.eventStart))} – ${formatTimeOnly(toDate(d.eventEnd))} &bull;
                   <b>Pack-up:</b> ${formatTimeOnly(toDate(d.teardownTime))}
-                  <b>Place:</b> ${placeName}
+                  <b>Place:</b> ${escapeHtml(placeName)}
                 </div>
               </div>
             `;
-          }).join('')}
+            })
+            .join('')}
         </div>
       `;
     }
-    // 🆕 Pack Up Done section
+
     let packUpDoneHtml = '';
     if (reservation.packUpDoneAt) {
       const packUpDate = formatDate(reservation.packUpDoneAt);
       const packUpBy = reservation.packUpDoneBy
-        ? `${reservation.packUpDoneBy.fname} ${reservation.packUpDoneBy.lname} (${reservation.packUpDoneBy.email}) - ${reservation.packUpDoneBy.departmentCode}`
+        ? `${escapeHtml(reservation.packUpDoneBy.fname)} ${escapeHtml(reservation.packUpDoneBy.lname)} (${escapeHtml(reservation.packUpDoneBy.email)}) - ${escapeHtml(reservation.packUpDoneBy.departmentCode)}`
         : 'N/A';
       const packUpNotes = reservation.packUpDoneNotes
         ? `<div style="margin-top: 6px; padding: 6px 10px; background: #e7f5ff; border-left: 3px solid #888888; font-size: 12px;">
-            <b>Notes:</b> ${reservation.packUpDoneNotes}
+            <b>Notes:</b> ${escapeHtml(reservation.packUpDoneNotes)}
           </div>`
         : '';
 
-      const packUpPhotos = (reservation.packUpDonePhotos || []).length > 0
-        ? `
+      const safePhotos = (reservation.packUpDonePhotos || [])
+        .map((url) => sanitizeUrl(url))
+        .filter(Boolean);
+
+      const packUpPhotos =
+        safePhotos.length > 0
+          ? `
           <div style="margin-top: 10px;">
             <div style="font-weight: 600; font-size: 11px; color: #333; margin-bottom: 4px;">Photo Proof:</div>
             <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-              ${(reservation.packUpDonePhotos || []).map(url => `
+              ${safePhotos
+                .map(
+                  (safeUrl) => `
                 <div style="border: 1px solid #ccc; border-radius: 3px; overflow: hidden; width: 120px; height: 90px;">
-                  <img src="${url}" style="width: 100%; height: 100%; object-fit: cover;" />
+                  <img src="${safeUrl}" style="width: 100%; height: 100%; object-fit: cover;" />
                 </div>
-              `).join('')}
+              `
+                )
+                .join('')}
             </div>
           </div>
         `
-        : '';
+          : '';
 
       packUpDoneHtml = `
         <div class="section" style="background: #f3f5f3; border: 1px solid #c0c0c0; padding: 12px; border-radius: 4px; margin-top: 16px;">
@@ -671,35 +714,26 @@ export default function FRFDashboardPage() {
       `;
     }
 
-    // 🆕 RESCHEDULE SUMMARY — high-level diff for the printout
     let rescheduleSummaryHtml = '';
     if (reservation.isReschedule) {
       const summaryRows: string[] = [];
 
-      // ── Date changes ──
       const origDates = reservation.originalDates || [];
       const newDates = reservation.dates || [];
       if (origDates.length === newDates.length) {
-        summaryRows.push(
-          `<li><b>Event Dates:</b> ${newDates.length} date(s) rescheduled (see details below)</li>`
-        );
+        summaryRows.push(`<li><b>Event Dates:</b> ${newDates.length} date(s) rescheduled (see details below)</li>`);
       } else {
         summaryRows.push(
           `<li><b>Event Dates:</b> ${origDates.length} original → ${newDates.length} new date(s)</li>`
         );
       }
 
-      // ── Equipment changes ──
       const origEquip = reservation.originalEquipment || [];
       if (origEquip.length > 0) {
         const origEquipIds = new Set(origEquip.map((e) => e.equipmentId));
         const newEquipIds = new Set(reservation.equipmentRequests.map((e) => e.equipmentId));
-        const addedCount = reservation.equipmentRequests.filter(
-          (e) => !origEquipIds.has(e.equipmentId)
-        ).length;
-        const removedCount = origEquip.filter(
-          (e) => !newEquipIds.has(e.equipmentId)
-        ).length;
+        const addedCount = reservation.equipmentRequests.filter((e) => !origEquipIds.has(e.equipmentId)).length;
+        const removedCount = origEquip.filter((e) => !newEquipIds.has(e.equipmentId)).length;
         const qtyChangedCount = reservation.equipmentRequests.filter((ne) => {
           const oe = origEquip.find((oe) => oe.equipmentId === ne.equipmentId);
           return oe && oe.quantityRequested !== ne.quantityRequested;
@@ -724,7 +758,7 @@ export default function FRFDashboardPage() {
           </div>
           <div style="font-size: 12px; line-height: 1.6;">
             <div style="margin-bottom: 4px;"><b>Reason for Reschedule:</b></div>
-            <div style="padding: 8px 12px; background: #fff; border-left: 3px solid #000000; margin-bottom: 10px; white-space: pre-wrap;">${reservation.requestorNotes || '(No reason provided)'}</div>
+            <div style="padding: 8px 12px; background: #fff; border-left: 3px solid #000000; margin-bottom: 10px; white-space: pre-wrap;">${escapeHtml(reservation.requestorNotes || '(No reason provided)')}</div>
             <div style="margin-bottom: 4px;"><b>Summary of Changes:</b></div>
             <ul style="margin: 0; padding-left: 20px;">${summaryRows.join('')}</ul>
           </div>
@@ -732,12 +766,13 @@ export default function FRFDashboardPage() {
       `;
     }
 
-    // Build final HTML document
+    const safeRefId = escapeHtml(reservation.referenceId);
+
     printWindow.document.write(`
       <!DOCTYPE html>
       <html>
         <head>
-          <title>For Printing - ${reservation.referenceId}</title>
+          <title>For Printing - ${safeRefId}</title>
           <style>
             body { font-family: 'Arial', monospace; margin: 30px 40px; color: #000; font-size: 13px; line-height: 1.5; }
             .header { text-align: center; font-weight: bold; font-size: 18px; letter-spacing: 1px; border-bottom: 2px solid #000; padding-bottom: 12px; margin-bottom: 16px; }
@@ -763,46 +798,58 @@ export default function FRFDashboardPage() {
             ${reservation.isBotEvent ? '<span style="display:inline-block;background:#6d28d9;color:#fff;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:700;margin-left:8px;">BOARD OF TRUSTEES PRIORITY</span>' : ''}
           </div>
           <div class="sub-header">
-            ${reservation.referenceId} &bull; ${formatDate(reservation.createdAt)}
+            ${safeRefId} &bull; ${formatDate(reservation.createdAt)}
             ${reservation.isReschedule ? ' &bull; <strong>Reschedule Request</strong>' : ''}
             ${revisionRoundCount > 0 ? ` &bull; <span style="background: #fff3cd; color: #856404; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 700;">ℹ️ ${revisionRoundCount} revision${revisionRoundCount === 1 ? '' : 's'} (${revisionResolvedCount} resolved)</span>` : ''}
           </div>
 
-          ${reservation.status === 'BOT_PREEMPTED' ? `
+          ${
+            reservation.status === 'BOT_PREEMPTED'
+              ? `
             <div style="background:#f8d7da;border:2px solid #dc3545;padding:10px 14px;border-radius:4px;margin:12px 0;font-size:12px;">
               ⚠️ <b>PREEMPTED BY BOT PRIORITY BOOKING</b> — This reservation was preempted
               ${reservation.botPreemptedAt ? `on ${formatDate(reservation.botPreemptedAt)}` : ''}.
               The event needs to be rescheduled.
             </div>
-          ` : ''}
-          ${reservation.botPreemptedAt && reservation.status !== 'BOT_PREEMPTED' ? `
+          `
+              : ''
+          }
+          ${
+            reservation.botPreemptedAt && reservation.status !== 'BOT_PREEMPTED'
+              ? `
             <div style="background:#f3f5f3;border:1px solid #c0c0c0;padding:8px 12px;border-radius:4px;margin:12px 0;font-size:11px;color:#555;">
               <b>PREEMPTION HISTORY:</b> This event was preempted by a BOT priority booking
               ${reservation.botPreemptedAt ? `on ${formatDate(reservation.botPreemptedAt)}` : ''}
               ${reservation.status === 'RESCHEDULE_PENDING' ? 'and a reschedule is pending approval.' : 'and has since been rescheduled.'}
             </div>
-          ` : ''}
+          `
+              : ''
+          }
 
           <div class="meta-grid">
-            <div class="meta-item"><span class="meta-label">Status:</span> ${reservation.status}</div>
-            <div class="meta-item"><span class="meta-label">Type:</span> ${reservation.type.replace('_', ' ')}</div>
+            <div class="meta-item"><span class="meta-label">Status:</span> ${escapeHtml(reservation.status)}</div>
+            <div class="meta-item"><span class="meta-label">Type:</span> ${escapeHtml(reservation.type.replace('_', ' '))}</div>
             <div class="meta-item"><span class="meta-label">Event Title:</span> ${eventTitle}</div>
-            <div class="meta-item"><span class="meta-label">Requestor (Focal Person):</span> ${reservation.requestor.fname} ${reservation.requestor.lname}</div>
-            <div class="meta-item"><span class="meta-label">Department:</span> ${reservation.requestorDept || 'N/A'}</div>
-            <div class="meta-item"><span class="meta-label">Attendees:</span> ${reservation.attendeesCount}</div>
+            <div class="meta-item"><span class="meta-label">Requestor (Focal Person):</span> ${escapeHtml(reservation.requestor.fname)} ${escapeHtml(reservation.requestor.lname)}</div>
+            <div class="meta-item"><span class="meta-label">Department:</span> ${escapeHtml(reservation.requestorDept || 'N/A')}</div>
+            <div class="meta-item"><span class="meta-label">Attendees:</span> ${escapeHtml(reservation.attendeesCount)}</div>
             <div class="meta-item"><span class="meta-label">Venue/s:</span> ${getUniqueVenues(reservation.dates)}</div>
-            <div class="meta-item"><span class="meta-label">Usage Hours:</span> ${reservation.usageHours || 'N/A'}</div>
+            <div class="meta-item"><span class="meta-label">Usage Hours:</span> ${escapeHtml(reservation.usageHours || 'N/A')}</div>
             <div class="meta-item"><span class="meta-label">With Charge:</span> ${reservation.withCharge ? 'Yes' : 'No'}</div>
           </div>
 
           ${rescheduleSummaryHtml}
 
-          ${reservation.requestorNotes && !reservation.isReschedule ? `
+          ${
+            reservation.requestorNotes && !reservation.isReschedule
+              ? `
             <div class="section">
               <div class="section-title">Requestor Notes</div>
-              <div class="note-block">${reservation.requestorNotes}</div>
+              <div class="note-block">${escapeHtml(reservation.requestorNotes)}</div>
             </div>
-          ` : ''}
+          `
+              : ''
+          }
 
           ${originalDatesHtml}
 
@@ -816,12 +863,16 @@ export default function FRFDashboardPage() {
             ${equipmentTable}
           </div>
 
-          ${reservation.assignments.length > 0 ? `
+          ${
+            reservation.assignments.length > 0
+              ? `
             <div class="section">
               <div class="section-title">ITO Staff Assignment/s</div>
               ${assignmentsHtml}
             </div>
-          ` : ''}
+          `
+              : ''
+          }
 
           ${approvalSectionsHtml}
 
@@ -829,7 +880,7 @@ export default function FRFDashboardPage() {
 
           <div class="footer">
             This is a system-generated document from NCST D-Forms.<br>
-            Printed on ${new Date().toLocaleString()}
+            Printed on ${escapeHtml(new Date().toLocaleString())}
           </div>
 
           <script>
@@ -1396,7 +1447,7 @@ export default function FRFDashboardPage() {
     }
   }
 
-  // 🆕 Dynamic manage access — reads FormSettings
+  // 🆕 Dynamic manage access — reads systemSettings
   // (frfSettings is already fetched above with the other SWRs — no conditional hook)
   const allowedManageDepts = [
     ...new Set([

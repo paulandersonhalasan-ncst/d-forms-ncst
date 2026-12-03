@@ -289,7 +289,7 @@ export interface OriginalDateEntry {
 }
 
 // ==========================================
-// FRF FORM SETTINGS (mirrors FormSettings API shape)
+// FRF FORM SETTINGS (mirrors systemSettings API shape)
 // ==========================================
 export interface FRFSettings {
   minAdvanceDaysRegular: number;

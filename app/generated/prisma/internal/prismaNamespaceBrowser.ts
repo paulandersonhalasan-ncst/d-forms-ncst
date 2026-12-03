@@ -444,8 +444,18 @@ export const SystemSettingsScalarFieldEnum = {
   loginOtpResendCooldown: 'loginOtpResendCooldown',
   iomRushDeadlineDays: 'iomRushDeadlineDays',
   iomUrgentDeadlineDays: 'iomUrgentDeadlineDays',
+  frfMaxFileSizeMB: 'frfMaxFileSizeMB',
+  frfMaxFilesPerUpload: 'frfMaxFilesPerUpload',
+  frfAllowedExtensions: 'frfAllowedExtensions',
+  frfPackupMaxFileSizeMB: 'frfPackupMaxFileSizeMB',
+  frfPackupMaxFilesPerUpload: 'frfPackupMaxFilesPerUpload',
+  frfPackupAllowedExtensions: 'frfPackupAllowedExtensions',
+  iomMaxFileSizeMB: 'iomMaxFileSizeMB',
+  iomMaxFilesPerUpload: 'iomMaxFilesPerUpload',
+  iomAllowedExtensions: 'iomAllowedExtensions',
   updatedAt: 'updatedAt',
-  updatedBy: 'updatedBy'
+  updatedBy: 'updatedBy',
+  iomDraftsVisibleToAllStaff: 'iomDraftsVisibleToAllStaff'
 } as const
 
 export type SystemSettingsScalarFieldEnum = (typeof SystemSettingsScalarFieldEnum)[keyof typeof SystemSettingsScalarFieldEnum]

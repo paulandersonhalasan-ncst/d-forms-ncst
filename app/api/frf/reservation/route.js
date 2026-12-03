@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '../../../../prisma/prisma';
 import { jwtVerify } from 'jose';
 import { logActivity } from '../../../lib/logger';
+import { getUploadConfig, validateFiles } from '../../../lib/file_upload_guard';
 // import { writeFile, mkdir } from 'fs/promises';
 // import path from 'path';
 
@@ -65,6 +66,56 @@ async function getAuthenticatedUser(request) {
     console.error('JWT verification failed:', err);
     return null;
   }
+}
+
+// Helper para sa numeric validation
+function validateReservationNumerics(attendeesRaw, equipmentItems = [], { allowZeroAttendees = false } = {}) {
+  // ── Attendees count ──
+  const isAttendeesEmpty =
+    attendeesRaw === undefined || attendeesRaw === null || attendeesRaw === '';
+
+  if (isAttendeesEmpty && !allowZeroAttendees) {
+    return { ok: false, message: 'Attendees count is required.' };
+  }
+
+  const attendeesCount = isAttendeesEmpty ? 0 : Number(attendeesRaw);
+
+  if (Number.isNaN(attendeesCount)) {
+    return { ok: false, message: 'Attendees count must be a valid number.' };
+  }
+  if (!Number.isInteger(attendeesCount)) {
+    return { ok: false, message: 'Attendees count must be a whole number (no decimals).' };
+  }
+  if (attendeesCount < 0) {
+    return { ok: false, message: 'Attendees count cannot be negative.' };
+  }
+  if (!allowZeroAttendees && attendeesCount === 0) {
+    return { ok: false, message: 'Attendees count must be at least 1.' };
+  }
+
+  // ── Equipment items ──
+  if (!Array.isArray(equipmentItems)) {
+    return { ok: false, message: 'Invalid equipment items format.' };
+  }
+
+  for (const item of equipmentItems) {
+    const rawQty = item.quantity;
+
+    // Default to 1 if omitted (preserves current behavior; but validate explicit values)
+    const qty = rawQty !== undefined && rawQty !== null ? Number(rawQty) : 1;
+
+    if (Number.isNaN(qty)) {
+      return { ok: false, message: 'Equipment quantity must be a valid number.' };
+    }
+    if (!Number.isInteger(qty)) {
+      return { ok: false, message: 'Equipment quantity must be a whole number (no decimals).' };
+    }
+    if (qty < 1) {
+      return { ok: false, message: 'Equipment quantity must be at least 1.' };
+    }
+  }
+
+  return { ok: true, attendeesCount };
 }
 
 // At the top of route.js, after imports
@@ -175,30 +226,54 @@ export async function GET(request) {
     const mine = searchParams.get('mine') === 'true';
     const search = searchParams.get('search');
 
-    const where = {};
+    const roleUpper = user.role?.toUpperCase() || '';
+    const canViewAll =
+      user.departmentCode === 'HRD' ||
+      roleUpper === 'SUPERUSER' ||
+      roleUpper === 'ADMIN';
+
+    const andConditions = [];
+
+    // IDOR Scope Enforcement
+    if (!canViewAll) {
+      andConditions.push({
+        OR: [
+          { requestorId: user.id },
+          ...(user.departmentCode ? [{ requestorDept: user.departmentCode }] : []),
+          ...(user.departmentCode
+            ? [{ approvals: { some: { departmentCode: user.departmentCode } } }]
+            : []),
+          { assignments: { some: { userId: user.id } } },
+        ],
+      });
+    }
 
     if (department) {
-      where.approvals = {
-        some: {
-          departmentCode: department,
-          status: 'PENDING'
-        }
-      };
+      andConditions.push({
+        approvals: {
+          some: {
+            departmentCode: department,
+            status: 'PENDING',
+          },
+        },
+      });
     }
 
     if (status) {
-      where.status = status;
+      andConditions.push({ status });
     }
 
     if (mine) {
-      where.requestorId = user.id;
+      andConditions.push({ requestorId: user.id });
     }
 
     if (search) {
-      where.OR = [
-        { referenceId: { contains: search, mode: 'insensitive' } },
-      ];
+      andConditions.push({
+        OR: [{ referenceId: { contains: search, mode: 'insensitive' } }],
+      });
     }
+
+    const where = andConditions.length > 0 ? { AND: andConditions } : {};
 
     const reservations = await prisma.facilityReservation.findMany({
       where,
@@ -210,45 +285,33 @@ export async function GET(request) {
             fname: true,
             lname: true,
             email: true,
-            departmentCode: true
-          }
+            departmentCode: true,
+          },
         },
         dates: {
           orderBy: { date: 'asc' },
-          include: {
-            place: true,
-          }
+          include: { place: true },
         },
         approvals: {
           orderBy: { stepOrder: 'asc' },
           include: {
-            performedBy: {
-              select: {
-                fname: true,
-                lname: true,
-              },
-            },
+            performedBy: { select: { fname: true, lname: true } },
           },
         },
         equipmentRequests: {
-          include: { equipment: true }
+          include: { equipment: true },
         },
         assignments: {
           include: {
             user: {
-              select: {
-                id: true,
-                fname: true,
-                lname: true,
-                email: true
-              }
-            }
-          }
+              select: { id: true, fname: true, lname: true, email: true },
+            },
+          },
         },
         packUpDoneBy: {
-          select: { id: true, fname: true, lname: true, email: true, departmentCode: true }
+          select: { id: true, fname: true, lname: true, email: true, departmentCode: true },
         },
-      }
+      },
     });
 
     return NextResponse.json({ success: true, data: reservations });
@@ -275,12 +338,31 @@ export async function POST(request) {
 
     const eventName = formData.get('eventName') || null;
     const type = formData.get('type');
-    const attendeesCount = parseInt(formData.get('attendeesCount')) || 0;
-    const usageHours = parseFloat(formData.get('usageHours')) || null;
+    const usageHoursRaw = formData.get('usageHours');
+    const usageHours = usageHoursRaw === null || usageHoursRaw === ''
+      ? null
+      : Number(usageHoursRaw);
+    if (usageHours !== null) {
+      if (Number.isNaN(usageHours) || !Number.isFinite(usageHours) || usageHours < 0) {
+        return NextResponse.json({ success: false, message: 'Usage hours must be a non-negative number.' }, { status: 400 });
+      }
+      if (usageHours > 24) {
+        return NextResponse.json({ success: false, message: 'Usage hours cannot exceed 24 hours per day.' }, { status: 400 });
+      }
+    }
     const withCharge = formData.get('withCharge') === 'true';
-    const isDraft = formData.get('isDraft') === 'true'; 
-    const requestorNotes = formData.get('requestorNotes') || null;
+
+    const isDraft = formData.get('isDraft') === 'true';
     const equipmentItems = JSON.parse(formData.get('equipmentItems') || '[]');
+    const numCheck = validateReservationNumerics(formData.get('attendeesCount'), equipmentItems, {
+      allowZeroAttendees: isDraft,
+    });
+    if (!numCheck.ok) {
+      return NextResponse.json({ success: false, message: numCheck.message }, { status: 400 });
+    }
+    const attendeesCount = numCheck.attendeesCount;
+
+    const requestorNotes = formData.get('requestorNotes') || null;
     const datesArray = JSON.parse(formData.get('dates') || '[]');
 
     const assignmentsRaw = formData.get('assignments');
@@ -384,22 +466,26 @@ export async function POST(request) {
     //   }
     // }
 
-    // Process attachments – Vercel Blob
-    const files = formData.getAll('attachments');
+    // Process attachments – Validated + Vercel Blob
+    const rawFiles = formData.getAll('attachments');
+    let validFiles = [];
+    try {
+      const frfConfig = await getUploadConfig('FRF');
+      validFiles = validateFiles(rawFiles, frfConfig);
+    } catch (fileErr) {
+      return NextResponse.json({ success: false, message: fileErr.message }, { status: 400 });
+    }
+
     const attachmentPaths = [];
-    if (files && files.length > 0) {
-      for (const file of files) {
-        if (file && file.size > 0) {
-          const cleanFilename = `frf/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.\-_]/g, "_")}`;
-          const blob = await put(cleanFilename, file, {
-            access: 'public',
-            addRandomSuffix: true,
-            token: process.env.DMSBLOB_READ_WRITE_TOKEN,
-            storeId: process.env.DMSBLOB_STORE_ID
-          });
-          attachmentPaths.push(blob.url);
-        }
-      }
+    for (const file of validFiles) {
+      const cleanFilename = `frf/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.\-_]/g, "_")}`;
+      const blob = await put(cleanFilename, file, {
+        access: 'public',
+        addRandomSuffix: true,
+        token: process.env.DMSBLOB_READ_WRITE_TOKEN,
+        storeId: process.env.DMSBLOB_STORE_ID,
+      });
+      attachmentPaths.push(blob.url);
     }
 
     // ==========================================
@@ -974,19 +1060,25 @@ export async function PATCH(request) {
           );
         }
 
-        // 6. Upload photos to Vercel Blob
+        // 6. Validate & Upload photos to Vercel Blob
+        let validPhotos = [];
+        try {
+          const packupConfig = await getUploadConfig('FRF_PACKUP');
+          validPhotos = validateFiles(files, packupConfig);
+        } catch (fileErr) {
+          return NextResponse.json({ success: false, message: fileErr.message }, { status: 400 });
+        }
+
         const photoUrls = [];
-        for (const file of files) {
-          if (file && file.size > 0) {
-            const cleanFilename = `frf/packup/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.\-_]/g, "_")}`;
-            const blob = await put(cleanFilename, file, {
-              access: 'public',
-              addRandomSuffix: true,
-              token: process.env.DMSBLOB_READ_WRITE_TOKEN,
-              storeId: process.env.DMSBLOB_STORE_ID,
-            });
-            photoUrls.push(blob.url);
-          }
+        for (const file of validPhotos) {
+          const cleanFilename = `frf/packup/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.\-_]/g, "_")}`;
+          const blob = await put(cleanFilename, file, {
+            access: 'public',
+            addRandomSuffix: true,
+            token: process.env.DMSBLOB_READ_WRITE_TOKEN,
+            storeId: process.env.DMSBLOB_STORE_ID,
+          });
+          photoUrls.push(blob.url);
         }
 
         // 7. Save + restore equipment (transactional)
@@ -1078,6 +1170,7 @@ export async function PATCH(request) {
       // 🆕 SAVE-DRAFT / SUBMIT-DRAFT
       // ==========================================
       if (action === 'save-draft' || action === 'submit-draft') {
+        
         const reservation = await prisma.facilityReservation.findUnique({
           where: { id },
           include: {
@@ -1101,14 +1194,32 @@ export async function PATCH(request) {
         }
 
         // Extract fields
+        const equipmentRequests = JSON.parse(formData.get('equipmentItems') || formData.get('equipmentRequests') || '[]');
+        const numCheck = validateReservationNumerics(formData.get('attendeesCount'), equipmentRequests, {
+          allowZeroAttendees: action === 'save-draft',
+        });
+        if (!numCheck.ok) {
+          return NextResponse.json({ success: false, message: numCheck.message }, { status: 400 });
+        }
+        const attendeesCount = numCheck.attendeesCount;
+
         const type = formData.get('type');
         const eventName = formData.get('eventName') || null;
-        const attendeesCount = parseInt(formData.get('attendeesCount')) || 0;
-        const usageHours = parseFloat(formData.get('usageHours')) || null;
+        const usageHoursRaw = formData.get('usageHours');
+        const usageHours = usageHoursRaw === null || usageHoursRaw === ''
+          ? null
+          : Number(usageHoursRaw);
+        if (usageHours !== null) {
+          if (Number.isNaN(usageHours) || !Number.isFinite(usageHours) || usageHours < 0) {
+            return NextResponse.json({ success: false, message: 'Usage hours must be a non-negative number.' }, { status: 400 });
+          }
+          if (usageHours > 24) {
+            return NextResponse.json({ success: false, message: 'Usage hours cannot exceed 24 hours per day.' }, { status: 400 });
+          }
+        }
         const withCharge = formData.get('withCharge') === 'true';
         const requestorNotes = formData.get('requestorNotes') || null;
         const datesArray = JSON.parse(formData.get('dates') || '[]');
-        const equipmentRequests = JSON.parse(formData.get('equipmentItems') || formData.get('equipmentRequests') || '[]');
         const attachmentsToKeep = JSON.parse(formData.get('attachmentsToKeep') || '[]');
         const newFiles = formData.getAll('newAttachments');
         const isVenueOnly = formData.get('isVenueOnly') === 'true';
@@ -1145,19 +1256,24 @@ export async function PATCH(request) {
           }
         }
 
-        // Upload new attachments
+        let validNewFiles = [];
+        try {
+          const frfConfig = await getUploadConfig('FRF');
+          validNewFiles = validateFiles(newFiles, frfConfig);
+        } catch (fileErr) {
+          return NextResponse.json({ success: false, message: fileErr.message }, { status: 400 });
+        }
+
         const newAttachmentPaths = [];
-        for (const file of newFiles) {
-          if (file && file.size > 0) {
-            const cleanFilename = `frf/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.\-_]/g, "_")}`;
-            const blob = await put(cleanFilename, file, {
-              access: 'public',
-              addRandomSuffix: true,
-              token: process.env.DMSBLOB_READ_WRITE_TOKEN,
-              storeId: process.env.DMSBLOB_STORE_ID
-            });
-            newAttachmentPaths.push(blob.url);
-          }
+        for (const file of validNewFiles) {
+          const cleanFilename = `frf/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.\-_]/g, "_")}`;
+          const blob = await put(cleanFilename, file, {
+            access: 'public',
+            addRandomSuffix: true,
+            token: process.env.DMSBLOB_READ_WRITE_TOKEN,
+            storeId: process.env.DMSBLOB_STORE_ID,
+          });
+          newAttachmentPaths.push(blob.url);
         }
 
         const finalAttachments = [...attachmentsToKeep, ...newAttachmentPaths];
@@ -1174,7 +1290,7 @@ export async function PATCH(request) {
                 type,
                 eventName: eventName || undefined,
                 attendeesCount,
-                usageHours: usageHours || null,
+                usageHours: usageHours ?? null,
                 withCharge,
                 requestorNotes: requestorNotes || undefined,
                 attachments: finalAttachments,
@@ -1314,7 +1430,7 @@ export async function PATCH(request) {
                 type,
                 eventName: eventName || undefined,
                 attendeesCount,
-                usageHours: usageHours || null,
+                usageHours: usageHours ?? null,
                 withCharge,
                 requestorNotes: requestorNotes || undefined,
                 attachments: finalAttachments,
@@ -1568,12 +1684,27 @@ export async function PATCH(request) {
       // --- Extract fields ---
       const type = formData.get('type');
       const eventName = formData.get('eventName') || null;
-      const attendeesCount = parseInt(formData.get('attendeesCount')) || 0;
-      const usageHours = parseFloat(formData.get('usageHours')) || null;
+      const equipmentRequests = JSON.parse(formData.get('equipmentRequests') || '[]');
+      const resubmitNumCheck = validateReservationNumerics(
+        formData.get('attendeesCount'),
+        equipmentRequests,
+        { allowZeroAttendees: false }
+      );
+      if (!resubmitNumCheck.ok) {
+        return NextResponse.json({ success: false, message: resubmitNumCheck.message }, { status: 400 });
+      }
+      const attendeesCount = resubmitNumCheck.attendeesCount;
+      if (usageHours !== null) {
+        if (Number.isNaN(usageHours) || !Number.isFinite(usageHours) || usageHours < 0) {
+          return NextResponse.json({ success: false, message: 'Usage hours must be a non-negative number.' }, { status: 400 });
+        }
+        if (usageHours > 24) {
+          return NextResponse.json({ success: false, message: 'Usage hours cannot exceed 24 hours per day.' }, { status: 400 });
+        }
+      }
       const withCharge = formData.get('withCharge') === 'true';
       const requestorNotes = formData.get('requestorNotes') || null;
       const datesArray = JSON.parse(formData.get('dates') || '[]');
-      const equipmentRequests = JSON.parse(formData.get('equipmentRequests') || '[]');
       const attachmentsToKeep = JSON.parse(formData.get('attachmentsToKeep') || '[]');
       const newFiles = formData.getAll('newAttachments');
       const assignmentsRaw = formData.get('assignments');
@@ -1629,33 +1760,23 @@ export async function PATCH(request) {
         }, { status: 409 });
       }
 
-      // --- Save new attachments ---
-      // const uploadDir = path.join(process.cwd(), 'public', 'uploads', 'frf');
-      // await mkdir(uploadDir, { recursive: true });
-      // const newAttachmentPaths = [];
-      // for (const file of newFiles) {
-      //   if (file && file.size > 0 && typeof file.arrayBuffer === 'function') {
-      //     const bytes = await file.arrayBuffer();
-      //     const buffer = Buffer.from(bytes);
-      //     const cleanFilename = `${Date.now()}-${Math.floor(Math.random() * 1000)}-${file.name.replace(/[^a-zA-Z0-9.\-_]/g, "_")}`;
-      //     await writeFile(path.join(uploadDir, cleanFilename), buffer);
-      //     newAttachmentPaths.push(`/uploads/frf/${cleanFilename}`);
-      //   }
-      // }
+      let validNewFiles = [];
+      try {
+        const frfConfig = await getUploadConfig('FRF');
+        validNewFiles = validateFiles(newFiles, frfConfig);
+      } catch (fileErr) {
+        return NextResponse.json({ success: false, message: fileErr.message }, { status: 400 });
+      }
 
-      // --- Save new attachments – Vercel Blob ---
       const newAttachmentPaths = [];
-      for (const file of newFiles) {
-        if (file && file.size > 0) {
-          const cleanFilename = `frf/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.\-_]/g, "_")}`;
-          const blob = await put(cleanFilename, file, {
-            access: 'public',
-            addRandomSuffix: true,
-            token: process.env.DMSBLOB_READ_WRITE_TOKEN,
-            storeId: process.env.DMSBLOB_STORE_ID
-          });
-          newAttachmentPaths.push(blob.url);
-        }
+      for (const file of validNewFiles) {
+        const cleanFilename = `frf/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9.\-_]/g, "_")}`;
+        const blob = await put(cleanFilename, file, {
+          access: 'public', addRandomSuffix: true,
+          token: process.env.DMSBLOB_READ_WRITE_TOKEN,
+          storeId: process.env.DMSBLOB_STORE_ID,
+        });
+        newAttachmentPaths.push(blob.url);
       }
 
       const finalAttachments = [...attachmentsToKeep, ...newAttachmentPaths];
@@ -1768,7 +1889,7 @@ export async function PATCH(request) {
             type,
             eventName: eventName || undefined,
             attendeesCount,
-            usageHours: usageHours || null,
+            usageHours: usageHours ?? null,
             withCharge,
             requestorNotes: requestorNotes || undefined,
             attachments: finalAttachments,
@@ -3015,13 +3136,22 @@ export async function PATCH(request) {
 
       const { eventName, attendeesCount, usageHours, withCharge, requestorNotes, dates } = finalEditData;
 
+      let validatedOcmAttendees;
+      if (attendeesCount !== undefined) {
+        const ocmNumCheck = validateReservationNumerics(attendeesCount, [], { allowZeroAttendees: false });
+        if (!ocmNumCheck.ok) {
+          return NextResponse.json({ success: false, message: ocmNumCheck.message }, { status: 400 });
+        }
+        validatedOcmAttendees = ocmNumCheck.attendeesCount;
+      }
+
       await prisma.$transaction(async (tx) => {
         await tx.facilityReservation.update({
           where: { id },
           data: {
             eventName: eventName || undefined,
-            attendeesCount: attendeesCount || 0,
-            usageHours: usageHours || null,
+            attendeesCount: validatedOcmAttendees !== undefined ? validatedOcmAttendees : undefined,
+            usageHours: usageHours ?? null,
             withCharge: withCharge !== undefined ? withCharge : undefined,
             requestorNotes: requestorNotes || undefined,
             ocmEditedById: user.id,
@@ -3158,7 +3288,7 @@ export async function PATCH(request) {
       // 4. Validate min reschedule days
       // 🆕 Anchor on ORIGINAL event date + minRescheduleDays,
       //    with `today` as a sanity floor (Option 2).
-      const settings = await prisma.formSettings.findUnique({
+      const settings = await prisma.systemSettings.findUnique({
         where: { id: 'single' },
       });
       const minRescheduleDays = settings?.minRescheduleDays ?? 3;
@@ -3193,7 +3323,17 @@ export async function PATCH(request) {
         );
       }
 
-      const capacityError = await validateMultiPurposeHallLimit(newDatesArray, newAttendeesCount || reservation.attendeesCount);
+      const reschedNumCheck = validateReservationNumerics(
+        newAttendeesCount !== undefined ? newAttendeesCount : reservation.attendeesCount,
+        newEquipmentRequests || [],
+        { allowZeroAttendees: false }
+      );
+      if (!reschedNumCheck.ok) {
+        return NextResponse.json({ success: false, message: reschedNumCheck.message }, { status: 400 });
+      }
+      const validatedReschedAttendees = reschedNumCheck.attendeesCount;
+
+      const capacityError = await validateMultiPurposeHallLimit(newDatesArray, validatedReschedAttendees);
       if (capacityError) {
         return NextResponse.json({ success: false, message: capacityError }, { status: 400 });
       }
@@ -3405,7 +3545,7 @@ export async function PATCH(request) {
             hasPhysicalActivity,
             isBotEvent: rescheduleIsBotEvent,
             eventName: newEventName || reservation.eventName,
-            attendeesCount: newAttendeesCount || reservation.attendeesCount,
+            attendeesCount: validatedReschedAttendees,
             withCharge: newWithCharge !== undefined ? newWithCharge : reservation.withCharge,
             dates: {
               create: newDatesArray.map(entry => ({
@@ -3586,7 +3726,7 @@ export async function PATCH(request) {
 // ==========================================
 // EVENT LIMIT VALIDATION HELPER
 // ==========================================
-// Reads maxEventsPerDay from FormSettings (global, not per-branch).
+// Reads maxEventsPerDay from systemSettings (global, not per-branch).
 // VIP venue in request → bypass all limits.
 // Same-category collision: any two venues of the same non-REGULAR,
 // non-VIP category can't share a day. Generic — works for future
@@ -3594,7 +3734,7 @@ export async function PATCH(request) {
 async function validateEventLimit(datesArray, venueIds, excludeId = null) {
   const errors = [];
 
-  const settings = await prisma.formSettings.findUnique({ where: { id: 'single' } });
+  const settings = await prisma.systemSettings.findUnique({ where: { id: 'single' } });
   const maxEventsPerDay = settings?.maxEventsPerDay ?? 2;
 
   const allVenues = await prisma.eventPlace.findMany({

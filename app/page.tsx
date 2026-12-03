@@ -60,28 +60,53 @@ export default function LoginPage() {
       if (!res.ok) {
         setLoading(false);
 
-        if (data.alertTriggered) {
+        // 🔒 Account locked (423) — permanent until admin unlock
+        if (res.status === 423 || data.locked) {
           modals.openConfirmModal({
-            title: "Can't log in?",
+            title: "Account Locked",
             centered: true,
             closeOnClickOutside: false,
             withCloseButton: false,
             children: (
               <Stack gap="xs">
                 <Text size="sm" fw={700} c="red.7">
-                  You have entered an incorrect password {data.failedAttempts} times.
+                  Your account has been locked due to too many failed login attempts.
                 </Text>
                 <Text size="sm" c="dimmed">
-                  Due to this suspicious activity, your Department Head and the system administrator have been alerted.
-                  Please contact them immediately if you cannot access your account.
+                  Please contact your Department Head or the system administrator to unlock your account.
                 </Text>
               </Stack>
             ),
-            labels: { confirm: 'Acknowledge & Close', cancel: 'Exit' },
+            labels: { confirm: 'Close', cancel: 'Cancel' },
             confirmProps: { color: 'red' },
-            cancelProps: { variant: 'outline', color: 'gray' },
+            cancelProps: { style: { display: 'none' } },
           });
           setIdentifier("");
+          setPassword("");
+          return;
+        }
+
+        // ⚠️ Warning — one more failed attempt will lock
+        if (data.warning) {
+          modals.openConfirmModal({
+            title: "Warning — Account Almost Locked",
+            centered: true,
+            closeOnClickOutside: false,
+            withCloseButton: false,
+            children: (
+              <Stack gap="xs">
+                <Text size="sm" fw={700} c="orange.7">
+                  You have {data.failedAttempts} failed login attempts. One more failed attempt will lock your account.
+                </Text>
+                <Text size="sm" c="dimmed">
+                  If you&apos;ve forgotten your password, use &quot;Forgot your password?&quot; or contact your administrator now.
+                </Text>
+              </Stack>
+            ),
+            labels: { confirm: 'Try Again', cancel: 'Close' },
+            confirmProps: { color: 'orange' },
+            cancelProps: { variant: 'outline', color: 'gray' },
+          });
           setPassword("");
           return;
         }

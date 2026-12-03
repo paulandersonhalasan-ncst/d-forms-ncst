@@ -1917,13 +1917,20 @@ export default function RequestStepper({
                 <br />
                 • <b>For Student Activities:</b> Permit to Conduct Student Activities (PCSA)
                 <br />
-                • <b>For ALL events:</b> <strong>Audio/Video materials, editable backdrops, event program</strong>
-                <br />or any supporting documents. Make sure to name your file/s properly for easier reviewing of your request.
+                • <b>For ALL events:</b> <strong>Proof</strong> (screenshot or email receipt) that the
+                <strong> Audio/Video materials, editable backdrops, and event program</strong> were sent to{' '}
+                <b>event.master@ncst.edu.ph</b>.
+                <br />
+                &nbsp;&nbsp;&nbsp;<i>These materials are large and should be sent directly via email —
+                huwag i-upload dito. Upload the proof of sending instead.</i>
+                <br />
+                • Any other supporting documents. Make sure to name your file/s properly for easier reviewing of your request.
               </Text>
               <br />
-              <i>Mag-upload ng mga sumusunod na dokumento: Permit to Conduct Student Activities (para sa student activities), 
-              audio/video materials, editable backdrops, at event program
-              (para sa lahat ng events), o kahit anong dokumentong sumusuporta sa request ng paggamit ng facilities, siguraduhing maayos ang pagpapangalan ng mga na-upload na dokumento para sa mas pulidong pagsusuri ng iyong request.</i>
+              <i>Mag-upload ng mga sumusunod na dokumento: Permit to Conduct Student Activities (para sa student activities);
+              proof (screenshot o email receipt) na naipadala na ang audio/video materials, editable backdrops, at event program sa{' '}
+              <b>event.master@ncst.edu.ph</b> — malalaki ang mga materyales na ito kaya sa email dapat ipadala, hindi dito i-upload;
+              o kahit anong dokumentong sumusuporta sa request ng paggamit ng facilities. Siguraduhing maayos ang pagpapangalan ng mga na-upload na dokumento para sa mas pulidong pagsusuri ng iyong request.</i>
             </Alert>
 
             {isRescheduleMode && (

@@ -3,12 +3,29 @@
 import { useState, useEffect } from 'react';
 import {
   Container, Card, Title, Group, Text, Switch, NumberInput, Stack,
-  Button, Alert, Divider, LoadingOverlay, Badge, SimpleGrid, MultiSelect, Modal, TextInput
+  Button, Alert, Divider, LoadingOverlay, Badge, SimpleGrid, MultiSelect, Modal, TextInput, Paper
 } from '@mantine/core';
 import {
-  IconAlertTriangle, IconInfoCircle, IconSettings, IconForms,
+  IconAlertTriangle, IconInfoCircle, IconSettings, IconForms, IconUpload,
 } from '@tabler/icons-react';
 import { useRouter } from 'next/navigation';
+
+const EXTENSION_OPTIONS = [
+  { value: 'pdf',  label: 'PDF (.pdf)' },
+  { value: 'doc',  label: 'Word (.doc)' },
+  { value: 'docx', label: 'Word (.docx)' },
+  { value: 'xls',  label: 'Excel (.xls)' },
+  { value: 'xlsx', label: 'Excel (.xlsx)' },
+  { value: 'ppt',  label: 'PowerPoint (.ppt)' },
+  { value: 'pptx', label: 'PowerPoint (.pptx)' },
+  { value: 'txt',  label: 'Text (.txt)' },
+  { value: 'csv',  label: 'CSV (.csv)' },
+  { value: 'jpg',  label: 'JPEG (.jpg)' },
+  { value: 'jpeg', label: 'JPEG (.jpeg)' },
+  { value: 'png',  label: 'PNG (.png)' },
+  { value: 'gif',  label: 'GIF (.gif)' },
+  { value: 'webp', label: 'WebP (.webp)' },
+];
 
 interface Settings {
   // Login OTP
@@ -25,9 +42,20 @@ interface Settings {
   vipVisibleDepartments: string[];
   equipmentLendingDepartments: string[];
   manageAccessDepartments: string[];
-  // 🆕 IOM
+  // IOM
   iomRushDeadlineDays: number;
   iomUrgentDeadlineDays: number;
+  iomDraftsVisibleToAllStaff: boolean;
+  // 🆕 File upload policies
+  frfMaxFileSizeMB: number;
+  frfMaxFilesPerUpload: number;
+  frfAllowedExtensions: string[];
+  frfPackupMaxFileSizeMB: number;
+  frfPackupMaxFilesPerUpload: number;
+  frfPackupAllowedExtensions: string[];
+  iomMaxFileSizeMB: number;
+  iomMaxFilesPerUpload: number;
+  iomAllowedExtensions: string[];
 }
 
 interface CurrentUser {
@@ -89,10 +117,15 @@ export default function SuperSettingsPage() {
   const [frfMessage, setFrfMessage] = useState<string | null>(null);
   const [frfError, setFrfError] = useState<string | null>(null);
 
-  // 🆕 IOM save
+  // IOM save
   const [savingIom, setSavingIom] = useState(false);
   const [iomMessage, setIomMessage] = useState<string | null>(null);
   const [iomError, setIomError] = useState<string | null>(null);
+
+  // 🆕 File upload save
+  const [savingUpload, setSavingUpload] = useState(false);
+  const [uploadMessage, setUploadMessage] = useState<string | null>(null);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const [departmentOptions, setDepartmentOptions] = useState<{ value: string; label: string }[]>([]);
 
@@ -282,6 +315,7 @@ export default function SuperSettingsPage() {
         body: JSON.stringify({
           iomRushDeadlineDays: settings.iomRushDeadlineDays,
           iomUrgentDeadlineDays: settings.iomUrgentDeadlineDays,
+          iomDraftsVisibleToAllStaff: settings.iomDraftsVisibleToAllStaff,
         }),
       });
       const data = await res.json();
@@ -297,6 +331,42 @@ export default function SuperSettingsPage() {
       setSavingIom(false);
     }
   };
+
+  const handleSaveUpload = async () => {
+    if (!settings) return;
+    setSavingUpload(true);
+    setUploadError(null);
+    setUploadMessage(null);
+    try {
+      const res = await fetch('/api/system/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          frfMaxFileSizeMB: settings.frfMaxFileSizeMB,
+          frfMaxFilesPerUpload: settings.frfMaxFilesPerUpload,
+          frfAllowedExtensions: settings.frfAllowedExtensions,
+          frfPackupMaxFileSizeMB: settings.frfPackupMaxFileSizeMB,
+          frfPackupMaxFilesPerUpload: settings.frfPackupMaxFilesPerUpload,
+          frfPackupAllowedExtensions: settings.frfPackupAllowedExtensions,
+          iomMaxFileSizeMB: settings.iomMaxFileSizeMB,
+          iomMaxFilesPerUpload: settings.iomMaxFilesPerUpload,
+          iomAllowedExtensions: settings.iomAllowedExtensions,
+        }),
+      });
+      const data = await res.json();
+      if (!data.success) {
+        setUploadError(data.message || 'Save failed');
+        return;
+      }
+      setUploadMessage('File upload policy saved');
+      setSettings(data.data);
+    } catch {
+      setUploadError('Network error');
+    } finally {
+      setSavingUpload(false);
+    }
+  };
+
 
 
   if (loading) return <LoadingOverlay visible />;
@@ -597,9 +667,162 @@ export default function SuperSettingsPage() {
               </Text>
             </Alert>
 
+            <Divider label="Draft Visibility" labelPosition="left" my="md" />
+
+            <Switch
+              label="Show pending-approval memos to all staff in the department (SERVER SIDE-ONLY)"
+              description="OFF (default): only the Department Head or active OIC can see FOR_APPROVAL memos submitted by their department peers. ON: every staff member in the same department can see pending-approval memos."
+              checked={settings.iomDraftsVisibleToAllStaff}
+              onChange={(e) =>
+                setSettings({ ...settings, iomDraftsVisibleToAllStaff: e.currentTarget.checked })
+              }
+              size="md"
+              mb="md"
+            />
+
+            <Alert color="yellow" icon={<IconAlertTriangle size={16} />}>
+              <Text size="sm">
+                <b>Security note:</b> turning this ON exposes pre-release drafts (complaints,
+                recommendations, salary notes) to every staff member in the department. Only enable
+                if your organization explicitly wants this transparency.
+              </Text>
+            </Alert>
+
             <Group justify="flex-end" mt="xl">
               <Button onClick={handleSaveIom} loading={savingIom} color="teal">
                 Save IOM Settings
+              </Button>
+            </Group>
+          </Card>
+        )}
+
+        {/* ───────── File Upload Policy (SuperUser only) ───────── */}
+        {canManageLogin && (
+          <Card withBorder radius="md" p="md" mb="md">
+            <Group mb="xs">
+              <IconUpload size={20} />
+              <Text fw={700} size="lg">File Upload Policy</Text>
+              <Badge color="blue" variant="filled">SuperUser only</Badge>
+            </Group>
+            <Text size="sm" c="dimmed" mb="md">
+              Configure per-form file upload limits and allowed file types.
+              Changes apply to <b>new</b> uploads only.
+            </Text>
+
+            {uploadMessage && <Alert color="green" mb="md">{uploadMessage}</Alert>}
+            {uploadError && (
+              <Alert color="red" mb="md" icon={<IconAlertTriangle size={16} />}>
+                {uploadError}
+              </Alert>
+            )}
+
+            {/* FRF — general attachments */}
+            <Paper withBorder p="md" radius="md" mb="md">
+              <Group mb="sm">
+                <Badge color="grape" variant="filled">FRF Attachments</Badge>
+                <Text size="xs" c="dimmed">General FRF uploads (permits, event programs, etc.)</Text>
+              </Group>
+              <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md" mb="sm">
+                <NumberInput
+                  label="Max File Size (MB)"
+                  description="Per file limit."
+                  value={settings.frfMaxFileSizeMB}
+                  onChange={(v) => setSettings({ ...settings, frfMaxFileSizeMB: Number(v) || 10 })}
+                  min={1} max={50} required
+                />
+                <NumberInput
+                  label="Max Files per Upload"
+                  description="How many files in one submission."
+                  value={settings.frfMaxFilesPerUpload}
+                  onChange={(v) => setSettings({ ...settings, frfMaxFilesPerUpload: Number(v) || 5 })}
+                  min={1} max={20} required
+                />
+              </SimpleGrid>
+              <MultiSelect
+                label="Allowed File Types"
+                description="Extensions allowed for upload."
+                data={EXTENSION_OPTIONS}
+                value={settings.frfAllowedExtensions}
+                onChange={(val) => setSettings({ ...settings, frfAllowedExtensions: val })}
+                searchable clearable
+                placeholder="Select allowed extensions"
+                comboboxProps={{ zIndex: 5000 }}
+              />
+            </Paper>
+
+            {/* FRF — pack-up photos (images only) */}
+            <Paper withBorder p="md" radius="md" mb="md">
+              <Group mb="sm">
+                <Badge color="teal" variant="filled">FRF Pack-Up Photos</Badge>
+                <Text size="xs" c="dimmed">Image proof of pack-up (assigned staff uploads after event)</Text>
+              </Group>
+              <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md" mb="sm">
+                <NumberInput
+                  label="Max File Size (MB)"
+                  value={settings.frfPackupMaxFileSizeMB}
+                  onChange={(v) => setSettings({ ...settings, frfPackupMaxFileSizeMB: Number(v) || 5 })}
+                  min={1} max={50} required
+                />
+                <NumberInput
+                  label="Max Files per Upload"
+                  value={settings.frfPackupMaxFilesPerUpload}
+                  onChange={(v) => setSettings({ ...settings, frfPackupMaxFilesPerUpload: Number(v) || 10 })}
+                  min={1} max={30} required
+                />
+              </SimpleGrid>
+              <MultiSelect
+                label="Allowed File Types"
+                description="Recommended: jpg, jpeg, png, webp only (image proof)."
+                data={EXTENSION_OPTIONS}
+                value={settings.frfPackupAllowedExtensions}
+                onChange={(val) => setSettings({ ...settings, frfPackupAllowedExtensions: val })}
+                searchable clearable
+                placeholder="Select allowed extensions"
+                comboboxProps={{ zIndex: 5000 }}
+              />
+            </Paper>
+
+            {/* IOM — attachments */}
+            <Paper withBorder p="md" radius="md" mb="md">
+              <Group mb="sm">
+                <Badge color="cyan" variant="filled">IOM Attachments</Badge>
+                <Text size="xs" c="dimmed">Memoranda attachments (reference docs, supporting files)</Text>
+              </Group>
+              <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="md" mb="sm">
+                <NumberInput
+                  label="Max File Size (MB)"
+                  value={settings.iomMaxFileSizeMB}
+                  onChange={(v) => setSettings({ ...settings, iomMaxFileSizeMB: Number(v) || 10 })}
+                  min={1} max={50} required
+                />
+                <NumberInput
+                  label="Max Files per Upload"
+                  value={settings.iomMaxFilesPerUpload}
+                  onChange={(v) => setSettings({ ...settings, iomMaxFilesPerUpload: Number(v) || 5 })}
+                  min={1} max={20} required
+                />
+              </SimpleGrid>
+              <MultiSelect
+                label="Allowed File Types"
+                data={EXTENSION_OPTIONS}
+                value={settings.iomAllowedExtensions}
+                onChange={(val) => setSettings({ ...settings, iomAllowedExtensions: val })}
+                searchable clearable
+                placeholder="Select allowed extensions"
+                comboboxProps={{ zIndex: 5000 }}
+              />
+            </Paper>
+
+            <Alert color="blue" icon={<IconInfoCircle size={16} />} mb="md">
+              <Text size="sm">
+                Uploads are validated server-side. Files failing any rule are rejected
+                before reaching blob storage. Existing files are not retroactively re-validated.
+              </Text>
+            </Alert>
+
+            <Group justify="flex-end" mt="xl">
+              <Button onClick={handleSaveUpload} loading={savingUpload} color="indigo">
+                Save File Upload Policy
               </Button>
             </Group>
           </Card>

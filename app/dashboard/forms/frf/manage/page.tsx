@@ -16,7 +16,7 @@ import {
 import useSWR from 'swr';
 
 import SequenceBuilder from '../component/sequenceBuilder';
-import type { FRFSettings as FormSettingsShape } from '../component/types';
+import type { FRFSettings as systemSettingsShape } from '../component/types';
 
 // === Types ===
 type SystemBranch = 'MAIN' | 'IMUS' | 'NASTECH' | 'SHS';
@@ -66,7 +66,7 @@ interface TabProps {
 }
 
 // Fallback used only if settings fetch fails — EquipmentTab needs at least one lending dept
-const DEFAULT_SETTINGS: FormSettingsShape = {
+const DEFAULT_SETTINGS: systemSettingsShape = {
   minAdvanceDaysRegular: 7,
   minAdvanceDaysVIP: 1,
   maxEventsPerDay: 2,
@@ -434,7 +434,7 @@ function PlacesTab({ currentUser }: TabProps) {
 function EquipmentTab({
   currentUser,
   settings,
-}: TabProps & { settings: FormSettingsShape }) {
+}: TabProps & { settings: systemSettingsShape }) {
   const [opened, { open, close }] = useDisclosure(false);
   const [editing, setEditing] = useState<EquipmentItem | null>(null);
   const [name, setName] = useState('');
@@ -844,7 +844,7 @@ export default function ManagePage() {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [userLoading, setUserLoading] = useState(true);
 
-  const [settings, setSettings] = useState<FormSettingsShape>(DEFAULT_SETTINGS);
+  const [settings, setSettings] = useState<systemSettingsShape>(DEFAULT_SETTINGS);
   const [settingsLoading, setSettingsLoading] = useState(true);
 
   useEffect(() => {

@@ -36,7 +36,7 @@ function appendSessionCookie(response, token) {
 }
 
 export async function POST(request) {
-  const ip = request.headers.get('x-forwarded-for') || '127.0.0.1';
+  const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || '127.0.0.1';
 
   try {
     const body = await request.json();
@@ -57,42 +57,65 @@ export async function POST(request) {
       return Response.json({ success: false, message: 'Session expired. Please log in again.' }, { status: 401 });
     }
 
-    const otpRow = await prisma.loginOtp.findUnique({ where: { id: claims.otpId } });
-    if (!otpRow || otpRow.userId !== claims.userId) {
-      return Response.json({ success: false, message: 'Session expired. Please log in again.' }, { status: 404 });
-    }
-
-    if (new Date(otpRow.expiresAt) < new Date()) {
-      await prisma.loginOtp.delete({ where: { id: otpRow.id } }).catch(() => {});
-      return Response.json({ success: false, message: 'Code expired. Please log in again.' }, { status: 410 });
-    }
-
     const settings = await prisma.systemSettings.findUnique({ where: { id: 'single' } });
     const maxAttempts = settings?.loginOtpMaxAttempts ?? 5;
 
-    if (otpRow.attempts >= maxAttempts) {
-      await prisma.loginOtp.delete({ where: { id: otpRow.id } }).catch(() => {});
+    // ✅ ATOMIC: reserve one attempt slot BEFORE comparing.
+    // Concurrent requests cannot both slip past this — the WHERE clause
+    // makes `updateMany` a single conditional UPDATE in PostgreSQL.
+    const reserved = await prisma.loginOtp.updateMany({
+      where: {
+        id: claims.otpId,
+        userId: claims.userId,
+        attempts: { lt: maxAttempts },
+        expiresAt: { gt: new Date() },
+      },
+      data: { attempts: { increment: 1 } },
+    });
+
+    if (reserved.count === 0) {
+      // Diagnose for a good error message
+      const row = await prisma.loginOtp.findUnique({ where: { id: claims.otpId } });
+      if (!row || row.userId !== claims.userId) {
+        return Response.json({ success: false, message: 'Session expired. Please log in again.' }, { status: 404 });
+      }
+      if (new Date(row.expiresAt) < new Date()) {
+        await prisma.loginOtp.delete({ where: { id: row.id } }).catch(() => {});
+        return Response.json({ success: false, message: 'Code expired. Please log in again.' }, { status: 410 });
+      }
+      // attempts >= maxAttempts
+      await prisma.loginOtp.delete({ where: { id: row.id } }).catch(() => {});
+      try {
+        await logActivity({
+          req: request, userId: row.userId, email: null,
+          action: 'LOGIN_OTP_LOCKOUT',
+          details: JSON.stringify({ ip }),
+        });
+      } catch (err) { console.error('log fail:', err); }
       return Response.json(
         { success: false, message: 'Too many failed attempts. Please log in again.' },
         { status: 429 }
       );
     }
 
-    const valid = await bcrypt.compare(code, otpRow.codeHash);
-    if (!valid) {
-      const updated = await prisma.loginOtp.update({
-        where: { id: otpRow.id },
-        data: { attempts: { increment: 1 } },
-      });
-      const remaining = maxAttempts - updated.attempts;
+    // We own an attempt slot. Re-read the row (another request may have deleted it).
+    const otpRow = await prisma.loginOtp.findUnique({ where: { id: claims.otpId } });
+    if (!otpRow) {
+      return Response.json({ success: false, message: 'Session expired. Please log in again.' }, { status: 404 });
+    }
 
-      if (updated.attempts >= maxAttempts) {
+    const valid = await bcrypt.compare(code, otpRow.codeHash);
+
+    if (!valid) {
+      const remaining = Math.max(0, maxAttempts - otpRow.attempts);
+
+      if (remaining === 0) {
         await prisma.loginOtp.delete({ where: { id: otpRow.id } }).catch(() => {});
         try {
           await logActivity({
             req: request, userId: otpRow.userId, email: null,
             action: 'LOGIN_OTP_LOCKOUT',
-            details: JSON.stringify({ ip, attempts: updated.attempts }),
+            details: JSON.stringify({ ip, attempts: otpRow.attempts }),
           });
         } catch (err) { console.error('log fail:', err); }
         return Response.json(
@@ -105,7 +128,7 @@ export async function POST(request) {
         await logActivity({
           req: request, userId: otpRow.userId, email: null,
           action: 'LOGIN_OTP_FAILURE',
-          details: JSON.stringify({ ip, attempts: updated.attempts }),
+          details: JSON.stringify({ ip, attempts: otpRow.attempts }),
         });
       } catch (err) { console.error('log fail:', err); }
 
@@ -116,13 +139,20 @@ export async function POST(request) {
     }
 
     // ── Success ──
-    const user = await prisma.user.findUnique({ where: { id: otpRow.userId } });
-    if (!user || user.disabled) {
-      await prisma.loginOtp.delete({ where: { id: otpRow.id } }).catch(() => {});
-      return Response.json({ success: false, message: 'Account unavailable.' }, { status: 401 });
+    // Atomically consume the OTP. If a concurrent request already deleted it,
+    // count=0 — refuse to issue a second session for the same code.
+    const deleted = await prisma.loginOtp.deleteMany({ where: { id: otpRow.id } });
+    if (deleted.count === 0) {
+      return Response.json(
+        { success: false, message: 'Code already used. Please log in again.' },
+        { status: 409 }
+      );
     }
 
-    await prisma.loginOtp.delete({ where: { id: otpRow.id } }).catch(() => {});
+    const user = await prisma.user.findUnique({ where: { id: otpRow.userId } });
+    if (!user || user.disabled) {
+      return Response.json({ success: false, message: 'Account unavailable.' }, { status: 401 });
+    }
 
     await prisma.loginLog.create({
       data: { email: user.email, status: 'SUCCESS', ip_address: ip },

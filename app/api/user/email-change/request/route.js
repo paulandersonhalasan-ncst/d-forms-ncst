@@ -7,6 +7,7 @@ import {
   sendEmailVerificationCode,
   sendEmailChangedSecurityNotice,
 } from "../../../../lib/email_notification";
+import { randomInt } from 'crypto';
 
 const ALLOWED_DOMAIN = "@ncst.edu.ph";
 const OTP_EXPIRY_MS = 10 * 60 * 1000;      // 10 minutes
@@ -166,7 +167,7 @@ export async function POST(request) {
     }
 
     // 7. Regular path — generate OTP, send to NEW email
-    const code = String(Math.floor(100000 + Math.random() * 900000));
+    const code = String(randomInt(100000, 1000000));
     const codeHash = await bcrypt.hash(code, 10);
     const expiresAt = new Date(Date.now() + OTP_EXPIRY_MS);
 

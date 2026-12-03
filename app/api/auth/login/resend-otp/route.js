@@ -4,6 +4,7 @@ import { logActivity } from "../../../../lib/logger";
 import { SignJWT, jwtVerify } from "jose";
 import { sendLoginOtpEmail } from "../../../../lib/email_notification";
 import bcrypt from "bcrypt";
+import { randomInt } from 'crypto';
 
 async function verifyTempToken(token) {
   const secret = new TextEncoder().encode(process.env.JWT_SECRET);
@@ -22,7 +23,7 @@ async function signTempToken(userId, otpId, expiresMin) {
 }
 
 export async function POST(request) {
-  const ip = request.headers.get('x-forwarded-for') || '127.0.0.1';
+  const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || '127.0.0.1';
   const ua = request.headers.get('user-agent') || null;
 
   try {
@@ -67,7 +68,7 @@ export async function POST(request) {
     await prisma.loginOtp.delete({ where: { id: otpRow.id } }).catch(() => {});
 
     // Create new OTP
-    const code = String(Math.floor(100000 + Math.random() * 900000));
+    const code = String(randomInt(100000, 1000000));
     const codeHash = await bcrypt.hash(code, 10);
     const expiresAt = new Date(Date.now() + expiryMin * 60 * 1000);
 

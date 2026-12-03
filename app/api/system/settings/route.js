@@ -51,9 +51,19 @@ const DEFAULTS = {
   loginOtpExpiryMin: 10,
   loginOtpMaxAttempts: 5,
   loginOtpResendCooldown: 60,
-
   iomRushDeadlineDays: 3,
   iomUrgentDeadlineDays: 7,
+  iomDraftsVisibleToAllStaff: false,
+  // 🆕 File upload policies
+  frfMaxFileSizeMB: 10,
+  frfMaxFilesPerUpload: 5,
+  frfAllowedExtensions: ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx', 'xls', 'xlsx'],
+  frfPackupMaxFileSizeMB: 5,
+  frfPackupMaxFilesPerUpload: 10,
+  frfPackupAllowedExtensions: ['jpg', 'jpeg', 'png', 'webp'],
+  iomMaxFileSizeMB: 10,
+  iomMaxFilesPerUpload: 5,
+  iomAllowedExtensions: ['pdf', 'jpg', 'jpeg', 'png', 'doc', 'docx', 'xls', 'xlsx'],
 };
 
 export async function GET(request) {
@@ -90,8 +100,13 @@ export async function PUT(request) {
     'loginOtpExpiryMin',
     'loginOtpMaxAttempts',
     'loginOtpResendCooldown',
-    'iomRushDeadlineDays',    // 🆕
-    'iomUrgentDeadlineDays',  // 🆕
+    'iomRushDeadlineDays',
+    'iomUrgentDeadlineDays',
+    'iomDraftsVisibleToAllStaff',
+    // 🆕 File upload policies are org-wide — SuperUser only
+    'frfMaxFileSizeMB', 'frfMaxFilesPerUpload', 'frfAllowedExtensions',
+    'frfPackupMaxFileSizeMB', 'frfPackupMaxFilesPerUpload', 'frfPackupAllowedExtensions',
+    'iomMaxFileSizeMB', 'iomMaxFilesPerUpload', 'iomAllowedExtensions',
   ];
   const touchesSuperUserFields = superUserOnlyFields.some(f => body[f] !== undefined);
   if (touchesSuperUserFields && !isSuperUser) {
@@ -100,9 +115,16 @@ export async function PUT(request) {
       { status: 403 }
     );
   }
-
+ 
   // ── Validate arrays ──
-  const arrayFields = ['vipVisibleDepartments', 'equipmentLendingDepartments', 'manageAccessDepartments'];
+  const arrayFields = [
+    'vipVisibleDepartments',
+    'equipmentLendingDepartments',
+    'manageAccessDepartments',
+    'frfAllowedExtensions',
+    'frfPackupAllowedExtensions',
+    'iomAllowedExtensions',
+  ];
   for (const name of arrayFields) {
     const val = body[name];
     if (val !== undefined) {
@@ -115,10 +137,31 @@ export async function PUT(request) {
     }
   }
 
+  // ── Validate booleans ──
+  const booleanFields = [
+    'enableVipMode',
+    'loginTestingMode',
+    'iomDraftsVisibleToAllStaff',
+  ];
+  for (const name of booleanFields) {
+    const val = body[name];
+    if (val !== undefined && typeof val !== 'boolean') {
+      return NextResponse.json(
+        { success: false, message: `${name} must be a boolean` },
+        { status: 400 }
+      );
+    }
+  }
+
   // ── Numeric ranges ──
-  const { minAdvanceDaysRegular, minAdvanceDaysVIP, maxEventsPerDay, minRescheduleDays,
-          loginOtpExpiryMin, loginOtpMaxAttempts, loginOtpResendCooldown,
-          iomRushDeadlineDays, iomUrgentDeadlineDays } = body;
+  const {
+    minAdvanceDaysRegular, minAdvanceDaysVIP, maxEventsPerDay, minRescheduleDays,
+    loginOtpExpiryMin, loginOtpMaxAttempts, loginOtpResendCooldown,
+    iomRushDeadlineDays, iomUrgentDeadlineDays,
+    frfMaxFileSizeMB, frfMaxFilesPerUpload,
+    frfPackupMaxFileSizeMB, frfPackupMaxFilesPerUpload,
+    iomMaxFileSizeMB, iomMaxFilesPerUpload,
+  } = body;
 
   if (
     (minAdvanceDaysRegular !== undefined && minAdvanceDaysRegular < 0) ||
@@ -129,7 +172,13 @@ export async function PUT(request) {
     (loginOtpMaxAttempts !== undefined && (loginOtpMaxAttempts < 1 || loginOtpMaxAttempts > 20)) ||
     (loginOtpResendCooldown !== undefined && (loginOtpResendCooldown < 10 || loginOtpResendCooldown > 600)) ||
     (iomRushDeadlineDays !== undefined && (iomRushDeadlineDays < 1 || iomRushDeadlineDays > 30)) ||
-    (iomUrgentDeadlineDays !== undefined && (iomUrgentDeadlineDays < 1 || iomUrgentDeadlineDays > 60))
+    (iomUrgentDeadlineDays !== undefined && (iomUrgentDeadlineDays < 1 || iomUrgentDeadlineDays > 60)) ||
+    (frfMaxFileSizeMB !== undefined && (frfMaxFileSizeMB < 1 || frfMaxFileSizeMB > 50)) ||
+    (frfMaxFilesPerUpload !== undefined && (frfMaxFilesPerUpload < 1 || frfMaxFilesPerUpload > 20)) ||
+    (frfPackupMaxFileSizeMB !== undefined && (frfPackupMaxFileSizeMB < 1 || frfPackupMaxFileSizeMB > 50)) ||
+    (frfPackupMaxFilesPerUpload !== undefined && (frfPackupMaxFilesPerUpload < 1 || frfPackupMaxFilesPerUpload > 30)) ||
+    (iomMaxFileSizeMB !== undefined && (iomMaxFileSizeMB < 1 || iomMaxFileSizeMB > 50)) ||
+    (iomMaxFilesPerUpload !== undefined && (iomMaxFilesPerUpload < 1 || iomMaxFilesPerUpload > 20))
   ) {
     return NextResponse.json({ success: false, message: 'Invalid numeric value(s)' }, { status: 400 });
   }
@@ -168,8 +217,21 @@ export async function PUT(request) {
       ...(body.loginOtpMaxAttempts !== undefined && { loginOtpMaxAttempts: body.loginOtpMaxAttempts }),
       ...(body.loginOtpResendCooldown !== undefined && { loginOtpResendCooldown: body.loginOtpResendCooldown }),
       // 🆕 IOM
+      // IOM
       ...(body.iomRushDeadlineDays !== undefined && { iomRushDeadlineDays: body.iomRushDeadlineDays }),
+      ...(body.iomDraftsVisibleToAllStaff !== undefined && { iomDraftsVisibleToAllStaff: body.iomDraftsVisibleToAllStaff }),
       ...(body.iomUrgentDeadlineDays !== undefined && { iomUrgentDeadlineDays: body.iomUrgentDeadlineDays }),
+      // 🆕 File upload — FRF
+      ...(body.frfMaxFileSizeMB !== undefined && { frfMaxFileSizeMB: body.frfMaxFileSizeMB }),
+      ...(body.frfMaxFilesPerUpload !== undefined && { frfMaxFilesPerUpload: body.frfMaxFilesPerUpload }),
+      ...(body.frfAllowedExtensions !== undefined && { frfAllowedExtensions: body.frfAllowedExtensions }),
+      ...(body.frfPackupMaxFileSizeMB !== undefined && { frfPackupMaxFileSizeMB: body.frfPackupMaxFileSizeMB }),
+      ...(body.frfPackupMaxFilesPerUpload !== undefined && { frfPackupMaxFilesPerUpload: body.frfPackupMaxFilesPerUpload }),
+      ...(body.frfPackupAllowedExtensions !== undefined && { frfPackupAllowedExtensions: body.frfPackupAllowedExtensions }),
+      // 🆕 File upload — IOM
+      ...(body.iomMaxFileSizeMB !== undefined && { iomMaxFileSizeMB: body.iomMaxFileSizeMB }),
+      ...(body.iomMaxFilesPerUpload !== undefined && { iomMaxFilesPerUpload: body.iomMaxFilesPerUpload }),
+      ...(body.iomAllowedExtensions !== undefined && { iomAllowedExtensions: body.iomAllowedExtensions }),
       updatedBy: user.id,
       updatedAt: new Date(),
     };

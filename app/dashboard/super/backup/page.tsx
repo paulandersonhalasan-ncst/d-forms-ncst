@@ -233,7 +233,7 @@ export default function BackupPage() {
   const [detectedScopes, setDetectedScopes] = useState<{
     memos: number; users: number; departments: number;
     frf: number; eventPlaces: number; equipment: number;
-    formSettings: number; privacySettings: number;
+    systemSettings: number; privacySettings: number;
   } | null>(null);
   const [selectedImportScopes, setSelectedImportScopes] = useState<string[]>([]);
   const [settingsMode, setSettingsMode] = useState<'skip' | 'overwrite'>('skip');
@@ -618,7 +618,7 @@ const performExport = async (params: PerformExportParams) => {
         frf: Array.isArray(data.facilityReservations) ? data.facilityReservations.length : 0,
         eventPlaces: Array.isArray(data.eventPlaces) ? data.eventPlaces.length : 0,
         equipment: Array.isArray(data.equipment) ? data.equipment.length : 0,
-        formSettings: Array.isArray(data.formSettings) ? data.formSettings.length : 0,
+        systemSettings: Array.isArray(data.systemSettings) ? data.systemSettings.length : 0,
         privacySettings: Array.isArray(data.privacySettings) ? data.privacySettings.length : 0,
       };
       setDetectedScopes(detected);
@@ -627,7 +627,7 @@ const performExport = async (params: PerformExportParams) => {
       if (detected.memos > 0) defaults.push('memos');
       if (detected.users > 0 || detected.departments > 0) defaults.push('users');
       if (detected.frf > 0) defaults.push('frf');
-      if (detected.formSettings > 0 || detected.privacySettings > 0) defaults.push('system');
+      if (detected.systemSettings > 0 || detected.privacySettings > 0) defaults.push('system');
       setSelectedImportScopes(defaults);
     } catch {
       setError('That file is not valid JSON.');
@@ -1066,10 +1066,10 @@ const performExport = async (params: PerformExportParams) => {
                               label={`Facility Reservations — ${detectedScopes.frf} record(s) with dates, approvals, assignments`}
                             />
                           )}
-                          {(detectedScopes.formSettings > 0 || detectedScopes.privacySettings > 0) && (
+                          {(detectedScopes.systemSettings > 0 || detectedScopes.privacySettings > 0) && (
                             <Checkbox
                               value="system"
-                              label="System Settings — FormSettings + PrivacySettings"
+                              label="System Settings — systemSettings + PrivacySettings"
                             />
                           )}
                         </Stack>

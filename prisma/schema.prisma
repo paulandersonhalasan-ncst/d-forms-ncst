@@ -640,7 +640,7 @@ enum DutyType {
 model SystemSettings {
   id                     String   @id @default("single")
 
-  // ── FRF (migrated from FormSettings) ──
+  // ── FRF (migrated from systemSettings) ──
   minAdvanceDaysRegular  Int      @default(7)
   minAdvanceDaysVIP      Int      @default(1)
   maxEventsPerDay        Int      @default(2)
@@ -660,8 +660,24 @@ model SystemSettings {
   iomRushDeadlineDays    Int      @default(3)    // RUSH: now + N days
   iomUrgentDeadlineDays  Int      @default(7)    // URGENT: now + N days
 
+  // ── 🆕 File upload policy — FRF (general attachments) ──
+  frfMaxFileSizeMB       Int      @default(10)
+  frfMaxFilesPerUpload   Int      @default(5)
+  frfAllowedExtensions   String[] @default(["pdf", "jpg", "jpeg", "png", "doc", "docx", "xls", "xlsx"])
+
+  // ── 🆕 File upload policy — FRF pack-up photos (images only) ──
+  frfPackupMaxFileSizeMB     Int      @default(5)
+  frfPackupMaxFilesPerUpload Int      @default(10)
+  frfPackupAllowedExtensions String[] @default(["jpg", "jpeg", "png", "webp"])
+
+  // ── 🆕 File upload policy — IOM (memoranda attachments) ──
+  iomMaxFileSizeMB       Int      @default(10)
+  iomMaxFilesPerUpload   Int      @default(5)
+  iomAllowedExtensions   String[] @default(["pdf", "jpg", "jpeg", "png", "doc", "docx", "xls", "xlsx"])
+
   updatedAt              DateTime @updatedAt
   updatedBy              String?
+  iomDraftsVisibleToAllStaff  Boolean  @default(false)
 }
 
 // 🆕 One-time-passcodes for login (separate from EmailChangeRequest)

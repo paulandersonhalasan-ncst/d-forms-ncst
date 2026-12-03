@@ -2252,7 +2252,7 @@ async function main() {
   console.log('⚙️  Ensuring singleton settings…\n');
 
   try {
-    await prisma.formSettings.upsert({
+    await prisma.systemSettings.upsert({
       where: { id: 'single' },                 // schema default is "single", not "singleton"
       update: {},
       create: {
@@ -2265,10 +2265,10 @@ async function main() {
         updatedBy: U.SUPERUSER.id,
       },
     });
-    console.log('   ✅ FormSettings singleton ready');
+    console.log('   ✅ systemSettings singleton ready');
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
-    console.log(`   ⚠️  FormSettings seed skipped: ${msg}`);
+    console.log(`   ⚠️  systemSettings seed skipped: ${msg}`);
   }
 
   try {
@@ -3577,7 +3577,7 @@ async function main() {
     console.log(`   ✓ ${p11.count} department(s)`);
 
     // 12. Singletons
-    const p12 = await prisma.formSettings.deleteMany({});
+    const p12 = await prisma.systemSettings.deleteMany({});
     const p13 = await prisma.privacySettings.deleteMany({});
     console.log(`   ✓ ${p12.count} form setting(s) + ${p13.count} privacy setting(s)`);
 

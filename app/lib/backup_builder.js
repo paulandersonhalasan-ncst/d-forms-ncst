@@ -100,7 +100,7 @@ export async function buildBackupPayload(scopesInput, {
 
   // ----- SYSTEM (settings, privacy, notifications) -----
   if (scopes.has('system')) {
-    payload.formSettings = await prisma.formSettings.findMany();
+    payload.systemSettings = await prisma.systemSettings.findMany();
     payload.privacySettings = await prisma.privacySettings.findMany();
     payload.notifications = await prisma.notification.findMany({
       orderBy: { createdAt: 'asc' },
@@ -194,11 +194,11 @@ export async function buildBackupFile(scopes, format, {
       XLSX.utils.book_append_sheet(wb, wsD, 'Departments');
     }
 
-    if (payload.formSettings || payload.privacySettings) {
+    if (payload.systemSettings || payload.privacySettings) {
       const kv = [];
-      (payload.formSettings || []).forEach((s) => {
+      (payload.systemSettings || []).forEach((s) => {
         Object.entries(s).forEach(([k, v]) => {
-          if (typeof v !== 'object') kv.push({ Setting: `formSettings.${k}`, Value: String(v ?? '') });
+          if (typeof v !== 'object') kv.push({ Setting: `systemSettings.${k}`, Value: String(v ?? '') });
         });
       });
       (payload.privacySettings || []).forEach((s) => {

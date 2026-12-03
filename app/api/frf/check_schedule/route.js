@@ -47,7 +47,7 @@ export async function POST(request) {
       );
     }
 
-    const settings = await prisma.formSettings.findUnique({ where: { id: 'single' } });
+    const settings = await prisma.systemSettings.findUnique({ where: { id: 'single' } });
     const maxEventsPerDay = settings?.maxEventsPerDay ?? 2;
 
     const allVenues = await prisma.eventPlace.findMany({

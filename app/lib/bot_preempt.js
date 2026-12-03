@@ -16,7 +16,7 @@ import { prisma } from '../../prisma/prisma';
  * }>}
  */
 export async function detectBotConflictsForDates(datesArray, excludeId = null) {
-  const settings = await prisma.formSettings.findUnique({ where: { id: 'single' } });
+  const settings = await prisma.systemSettings.findUnique({ where: { id: 'single' } });
   const maxEventsPerDay = settings?.maxEventsPerDay ?? 2;
 
   const autoBumpMap = new Map();
