@@ -35,6 +35,11 @@ function createTransporter() {
 }
 
 export async function sendEmailWithRetry(options, retries = 2) {
+  if (SMTP_ACCOUNTS.length === 0) {
+    console.error('❌ [EMAIL] SMTP_ACCOUNTS is empty or invalid — cannot send email');
+    return false;
+  }
+
   for (let attempt = 0; attempt <= retries; attempt++) {
     try {
       const transporter = createTransporter();
@@ -54,11 +59,15 @@ export async function sendEmailWithRetry(options, retries = 2) {
     } catch (error) {
       console.error(`❌ Email attempt ${attempt + 1} failed:`, error);
       if (attempt === retries) return false;
-      getNextEmailAccount(); // Lumipat sa susunod na account
+      try {
+        getNextEmailAccount(); // Lumipat sa susunod na account
+      } catch {
+        // SMTP_ACCOUNTS empty — nothing to rotate to, stop retrying
+        return false;
+      }
       await new Promise(resolve => setTimeout(resolve, 1000));
     }
   }
-  return false;
 }
 
 export async function sendPasswordResetEmail(email, resetLink) {

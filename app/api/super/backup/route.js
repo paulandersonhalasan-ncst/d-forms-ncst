@@ -5,31 +5,12 @@ import { prisma } from '../../../../prisma/prisma';
 import { logActivity } from '../../../lib/logger';
 import { fetchMemosForExport, convertMemosToRows, generateCSV } from '../../../lib/export_utils';
 import { buildBackupFile } from '../../../lib/backup_builder';
-
-
-async function getAuthenticatedUser(request) {
-  const cookieHeader = request.headers.get("cookie") || "";
-  if (!cookieHeader) return null;
-  const cookieParts = cookieHeader.split(";").map((c) => c.trim());
-  const sessionCookie = cookieParts.find((c) => c.startsWith("session_token="));
-  if (!sessionCookie) return null;
-  const token = sessionCookie.split("=")[1];
-  try {
-    const secret = new TextEncoder().encode(process.env.JWT_SECRET);
-    const { payload } = await jwtVerify(token, secret);
-    const userId = payload && payload.id ? String(payload.id) : null;
-    if (!userId) return null;
-    return await prisma.user.findUnique({ where: { id: userId } });
-  } catch (err) {
-    console.error("JWT Session verification broken:", err);
-    return null;
-  }
-}
+import { getAuthenticatedUser } from '../../../lib/auth';
 
 export async function GET(request) {
   const user = await getAuthenticatedUser(request);
   if (!user || user.role !== 'SuperUser') {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
+    return unauthorizedResponse("Unauthorized");
   }
 
   const url = new URL(request.url);
@@ -115,7 +96,7 @@ export async function GET(request) {
 export async function POST(request) {
   const user = await getAuthenticatedUser(request);
   if (!user || user.role !== 'SuperUser') {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
+    return unauthorizedResponse("Unauthorized");
   }
 
   const body = await request.json();

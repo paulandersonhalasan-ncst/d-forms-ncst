@@ -3,29 +3,12 @@ import { NextResponse } from 'next/server';
 import { prisma } from '../../../../prisma/prisma';
 import { jwtVerify } from 'jose';
 import { detectBotConflictsForDates } from '../../../lib/bot_preempt';
-
-async function getAuthenticatedUser(request) {
-  const cookieHeader = request.headers.get('cookie') || '';
-  if (!cookieHeader) return null;
-  const parts = cookieHeader.split(';').map(c => c.trim());
-  const session = parts.find(c => c.startsWith('session_token='));
-  if (!session) return null;
-  const token = session.split('=')[1];
-  try {
-    const secret = new TextEncoder().encode(process.env.JWT_SECRET);
-    const { payload } = await jwtVerify(token, secret);
-    const userId = payload?.id ? String(payload.id) : null;
-    if (!userId) return null;
-    return await prisma.user.findUnique({ where: { id: userId } });
-  } catch {
-    return null;
-  }
-}
+import { getAuthenticatedUser, unauthorizedResponse } from '../../../lib/auth';
 
 export async function POST(request) {
   try {
     const user = await getAuthenticatedUser(request);
-    if (!user) return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
+    if (!user) return unauthorizedResponse("Not authenticated");
 
     const body = await request.json();
     const { dates } = body;

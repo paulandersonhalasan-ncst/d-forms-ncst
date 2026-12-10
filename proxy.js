@@ -2,6 +2,32 @@ import { NextResponse } from 'next/server';
 import { jwtVerify } from 'jose';
 
 export async function proxy(request) {
+  // ── CSRF Defense: Origin check for state-changing methods ──
+  // Browsers always include Origin for cross-origin POST/PATCH/DELETE.
+  // If Origin is present and doesn't match our host → reject (CSRF attempt).
+  // If Origin is absent → allow (Postman, curl, server-to-server — no CSRF risk).
+  const method = request.method;
+  if (['POST', 'PATCH', 'DELETE', 'PUT'].includes(method)) {
+    const origin = request.headers.get('origin');
+    if (origin) {
+      const requestHost = request.headers.get('x-forwarded-host') || request.headers.get('host');
+      try {
+        const originHost = new URL(origin).host;
+        if (originHost !== requestHost) {
+          return new NextResponse(
+            JSON.stringify({ success: false, message: 'CSRF: origin mismatch' }),
+            { status: 403, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
+      } catch {
+        return new NextResponse(
+          JSON.stringify({ success: false, message: 'CSRF: invalid origin' }),
+          { status: 403, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+    }
+  }
+
   const token = request.cookies.get('session_token')?.value;
   let user = null;
 

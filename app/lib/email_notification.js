@@ -1,5 +1,6 @@
 import { sendEmailWithRetry } from './email_service';
 import { prisma } from '../../prisma/prisma';
+import { generateFRFPdfBuffer } from './frf_pdf';
 
 /**
  * Get active Department Heads (including OIC) for a given department code
@@ -1493,7 +1494,7 @@ export async function sendBackupReadyEmail({
 // ============================================
 // 🆕 FRF COMPLETION — Soft-Copy Email (Tier 2)
 // ============================================
-import { generateFRFPdfBuffer } from './frf_pdf';
+
 
 /**
  * Send the "soft-copy" completion email to the requestor and every
@@ -2092,7 +2093,11 @@ export async function sendEmailVerificationCode(user, newEmail, code) {
     footerNote: 'This code is single-use and expires in 10 minutes.',
   });
 
-  await sendEmailWithRetry({ to: newEmail, subject, html });
+  const success = await sendEmailWithRetry({ to: newEmail, subject, html });
+  if (!success) {
+    throw new Error('Email verification code delivery failed');
+  }
+  return success;
 }
 
 /**
@@ -2156,7 +2161,11 @@ export async function sendEmailChangedSecurityNotice(user, oldEmail, newEmail) {
     footerNote: 'You are receiving this because your account email was updated.',
   });
 
-  await sendEmailWithRetry({ to: oldEmail, subject, html });
+  const success = await sendEmailWithRetry({ to: oldEmail, subject, html });
+  if (!success) {
+    throw new Error('Email change security notice delivery failed');
+  }
+  return success;
 }
 
 // ==========================================
@@ -2177,7 +2186,7 @@ export async function sendLoginOtpEmail(user, code, expiresMin) {
 
   const maskedEmail = maskEmail(user.email);
   const subject = `Your NCST D-Forms Login Code`;
-  const actionUrl = `${baseUrl}/login`;
+  const actionUrl = `${baseUrl}/`;
 
   const body = `
     ${greetingBlock(`${user.fname} ${user.lname}`)}
@@ -2219,5 +2228,9 @@ export async function sendLoginOtpEmail(user, code, expiresMin) {
     footerNote: 'Code is single-use and expires shortly.',
   });
 
-  await sendEmailWithRetry({ to: user.email, subject, html });
+  const success = await sendEmailWithRetry({ to: user.email, subject, html });
+  if (!success) {
+    throw new Error('Login OTP email delivery failed');
+  }
+  return success;
 }

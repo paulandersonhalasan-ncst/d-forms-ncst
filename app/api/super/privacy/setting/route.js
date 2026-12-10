@@ -4,24 +4,7 @@ import { prisma } from '../../../../../prisma/prisma';
 import { jwtVerify } from 'jose';
 import { logActivity } from '../../../../lib/logger';
 import { put, del } from '@vercel/blob';
-
-async function getAuthenticatedUser(request) {
-  const cookieHeader = request.headers.get('cookie') || '';
-  if (!cookieHeader) return null;
-  const cookieParts = cookieHeader.split(';').map((c) => c.trim());
-  const sessionCookie = cookieParts.find((c) => c.startsWith('session_token='));
-  if (!sessionCookie) return null;
-  const token = sessionCookie.split('=')[1];
-  try {
-    const secret = new TextEncoder().encode(process.env.JWT_SECRET);
-    const { payload } = await jwtVerify(token, secret);
-    const userId = payload?.id ? String(payload.id) : null;
-    if (!userId) return null;
-    return await prisma.user.findUnique({ where: { id: userId } });
-  } catch {
-    return null;
-  }
-}
+import { getAuthenticatedUser } from '../../../../lib/auth';
 
 // ==========================================
 // GET /api/privacy/settings — PUBLIC
@@ -66,7 +49,7 @@ export async function PUT(request) {
   try {
     const user = await getAuthenticatedUser(request);
     if (!user) {
-      return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
+      return unauthorizedResponse("Not authenticated");
     }
     if (user.role !== 'SuperUser') {
       return NextResponse.json(

@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
 import {
   PasswordInput,
   Button,
@@ -15,9 +14,11 @@ import {
   Modal,
   PinInput,
   Divider,
+  Select,
+  NumberInput,
 } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
-import { IconCheck, IconAlertCircle, IconMail, IconLock } from "@tabler/icons-react";
+import { IconCheck, IconAlertCircle, IconMail, IconLock, IconClock } from "@tabler/icons-react";
 
 interface UserData {
   id: string;
@@ -30,11 +31,13 @@ interface UserData {
   employee_id?: string;
   oic_start?: string | null;
   oic_end?: string | null;
+  idleTimeoutMinutes?: number;
 }
 
 interface UpdateProfilePayload {
   id: string;
   employee_id: string;
+  idleTimeoutMinutes: number;
   password?: string;
   currentPassword?: string;
 }
@@ -42,8 +45,19 @@ interface UpdateProfilePayload {
 const ALLOWED_DOMAIN = "@ncst.edu.ph";
 const PRIVILEGED_ROLES = ["SuperUser", "Admin"];
 
+const TIMEOUT_PRESETS = [
+  { value: "0", label: "Off / Never" },
+  { value: "5", label: "5 minutes" },
+  { value: "10", label: "10 minutes" },
+  { value: "15", label: "15 minutes (Default)" },
+  { value: "30", label: "30 minutes" },
+  { value: "60", label: "60 minutes (1 hour)" },
+  { value: "custom", label: "Custom..." },
+];
+
+const PRESET_VALUES = new Set(["0", "5", "10", "15", "30", "60"]);
+
 export default function AccountSettingsPage() {
-  const router = useRouter();
   const [user, setUser] = useState<UserData | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -52,6 +66,11 @@ export default function AccountSettingsPage() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+
+  // Idle timeout state
+  const [timeoutPreset, setTimeoutPreset] = useState<string>("15");
+  const [customValue, setCustomValue] = useState<number>(20);
+  const [customUnit, setCustomUnit] = useState<"minutes" | "hours">("minutes");
 
   const [submitting, setSubmitting] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
@@ -78,6 +97,21 @@ export default function AccountSettingsPage() {
         if (data.success) {
           setUser(data.data);
           setEmployeeId(data.data.employee_id || "");
+
+          const savedMins = data.data.idleTimeoutMinutes ?? 15;
+          const asStr = String(savedMins);
+          if (PRESET_VALUES.has(asStr)) {
+            setTimeoutPreset(asStr);
+          } else {
+            setTimeoutPreset("custom");
+            if (savedMins >= 60 && savedMins % 60 === 0) {
+              setCustomUnit("hours");
+              setCustomValue(savedMins / 60);
+            } else {
+              setCustomUnit("minutes");
+              setCustomValue(savedMins);
+            }
+          }
         } else {
           setError("Failed to load user data. Please refresh.");
         }
@@ -99,13 +133,30 @@ export default function AccountSettingsPage() {
 
   const isPrivileged = user?.role && PRIVILEGED_ROLES.includes(user.role);
 
-  // ---- Profile submit (existing behavior) ----
+  const resolveTimeoutMinutes = (): number => {
+    if (timeoutPreset !== "custom") {
+      return Number(timeoutPreset);
+    }
+    const val = Math.max(1, Math.floor(Number(customValue) || 1));
+    return customUnit === "hours" ? val * 60 : val;
+  };
+
+  // ---- Profile submit ----
   const handleProfileSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setMessage(null);
     setError(null);
 
-    if (!employeeId.trim()) { setError("Employee ID cannot be empty."); return; }
+    if (!employeeId.trim()) {
+      setError("Employee ID cannot be empty.");
+      return;
+    }
+
+    const resolvedMinutes = resolveTimeoutMinutes();
+    if (timeoutPreset === "custom" && (resolvedMinutes < 1 || resolvedMinutes > 10080)) {
+      setError("Custom idle timeout must be between 1 minute and 7 days (168 hours).");
+      return;
+    }
 
     const isChangingPassword = !!(newPassword || confirmPassword || currentPassword);
     if (isChangingPassword) {
@@ -118,6 +169,7 @@ export default function AccountSettingsPage() {
     const payload: UpdateProfilePayload = {
       id: user!.id,
       employee_id: employeeId.trim(),
+      idleTimeoutMinutes: resolvedMinutes,
     };
 
     if (isChangingPassword) {
@@ -138,6 +190,10 @@ export default function AccountSettingsPage() {
         setCurrentPassword("");
         setNewPassword("");
         setConfirmPassword("");
+        // Notify DashboardShell immediately so the new timeout applies without reload
+        window.dispatchEvent(
+          new CustomEvent("idle-timeout-updated", { detail: { minutes: resolvedMinutes } })
+        );
       } else {
         setError(json.message || "Update failed.");
       }
@@ -167,7 +223,6 @@ export default function AccountSettingsPage() {
       return;
     }
 
-    // Privileged users: extra confirm
     if (isPrivileged) {
       const ok = window.confirm(
         `Change your login email to:\n\n${normalized}\n\nYou will be logged out immediately.\n\nProceed?`,
@@ -192,15 +247,11 @@ export default function AccountSettingsPage() {
       }
 
       if (json.data?.skipOtp) {
-        // Privileged — already done
-        setEmailSuccess(
-          `Email changed to ${normalized}. Redirecting to login...`,
-        );
+        setEmailSuccess(`Email changed to ${normalized}. Redirecting to login...`);
         setTimeout(() => handleLogout(), 2000);
         return;
       }
 
-      // Regular — go to verify step
       setEmailStep("verify");
       setResendCooldown(60);
     } catch {
@@ -264,11 +315,11 @@ export default function AccountSettingsPage() {
 
   const handleLogout = async () => {
     try {
-        const res = await fetch("/api/auth/logout", { method: "DELETE" });
-        if (res.ok) window.location.replace("/");
-        else console.error("Logout failed:", await res.text());
+      const res = await fetch("/api/auth/logout", { method: "DELETE" });
+      if (res.ok) window.location.replace("/");
+      else console.error("Logout failed:", await res.text());
     } catch (err) {
-        console.error("Logout error:", err);
+      console.error("Logout error:", err);
     }
   };
 
@@ -342,6 +393,43 @@ export default function AccountSettingsPage() {
               required
               description="This is used for identification across the system. Edit with caution."
             />
+
+            <Divider my="xs" />
+
+            {/* 🆕 Session & Security — Idle Timeout */}
+            <Text fw={600} size="sm">Session &amp; Auto-Logout</Text>
+            <Select
+              label="Idle Timeout"
+              description="Automatically log out after a period of inactivity. Applies only to your account."
+              leftSection={<IconClock size={16} />}
+              data={TIMEOUT_PRESETS}
+              value={timeoutPreset}
+              onChange={(val) => setTimeoutPreset(val || "15")}
+              allowDeselect={false}
+            />
+
+            {timeoutPreset === "custom" && (
+              <Group grow align="flex-end">
+                <NumberInput
+                  label="Duration"
+                  value={customValue}
+                  onChange={(v) => setCustomValue(Number(v) || 1)}
+                  min={1}
+                  max={customUnit === "hours" ? 168 : 10080}
+                  required
+                />
+                <Select
+                  label="Unit"
+                  data={[
+                    { value: "minutes", label: "Minutes" },
+                    { value: "hours", label: "Hours" },
+                  ]}
+                  value={customUnit}
+                  onChange={(val) => setCustomUnit((val as "minutes" | "hours") || "minutes")}
+                  allowDeselect={false}
+                />
+              </Group>
+            )}
 
             <Divider my="xs" />
 

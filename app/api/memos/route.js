@@ -1,9 +1,12 @@
 import { NextResponse } from 'next/server';
 import { prisma } from "../../../prisma/prisma";
 import { logActivity } from "../../lib/logger";
+import { getAuthenticatedUser, unauthorizedResponse } from "../../lib/auth";
 import { jwtVerify } from "jose";
+
 // import { writeFile, mkdir } from "fs/promises";
 // import path from "path";
+
 import {
   sendMemoSubmittedForApproval,
   sendMemoInbound,
@@ -43,28 +46,6 @@ async function verifyPassword(plainPassword, storedHash, userId) {
   return matches;
 }
 
-async function getAuthenticatedUser(request) {
-  const cookieHeader = request.headers.get("cookie") || "";
-  if (!cookieHeader) return null;
-
-  const cookieParts = cookieHeader.split(";").map((c) => c.trim());
-  const sessionCookie = cookieParts.find((c) => c.startsWith("session_token="));
-  if (!sessionCookie) return null;
-
-  const token = sessionCookie.split("=")[1];
-  try {
-    const secret = new TextEncoder().encode(process.env.JWT_SECRET);
-    const { payload } = await jwtVerify(token, secret);
-    const userId = payload && payload.id ? String(payload.id) : null;
-
-    if (!userId) return null;
-    return await prisma.user.findUnique({ where: { id: userId } });
-  } catch (err) {
-    console.error("JWT Session verification broken:", err);
-    return null;
-  }
-}
-
 function isHeadOrOIC(user) {
   if (!user) return false;
   const role = user.role?.toUpperCase();
@@ -97,7 +78,7 @@ export async function GET(request) {
   try {
     const authenticatedUser = await getAuthenticatedUser(request);
     if (!authenticatedUser) {
-      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+      return unauthorizedResponse("Not authenticated");
     }
 
     const roleUpper = authenticatedUser.role?.toUpperCase() || '';
@@ -174,7 +155,7 @@ export async function POST(request) {
   try {
     const authenticatedUser = await getAuthenticatedUser(request);
     if (!authenticatedUser) {
-      return NextResponse.json({ success: false, message: "Not authenticated" }, { status: 401 });
+      return unauthorizedResponse("Not authenticated");
     }
 
     const formData = await request.formData();
@@ -501,7 +482,7 @@ export async function PATCH(request) {
   try {
     const authenticatedUser = await getAuthenticatedUser(request);
     if (!authenticatedUser) {
-      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+      return unauthorizedResponse("Unauthorized");
     }
 
     const contentType = request.headers.get("content-type") || "";
@@ -1632,7 +1613,7 @@ export async function DELETE(request) {
   try {
     const authenticatedUser = await getAuthenticatedUser(request);
     if (!authenticatedUser) {
-      return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+      return unauthorizedResponse("Unauthorized");
     }
 
     const { searchParams } = new URL(request.url);

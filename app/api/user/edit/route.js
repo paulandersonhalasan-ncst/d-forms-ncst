@@ -9,11 +9,11 @@ import bcrypt from 'bcrypt';
 // ── Field permission matrix ──
 // Column = role of the REQUESTER for the given target user.
 
-const SELF_EDITABLE = ['fname', 'lname', 'employee_id', 'password'];
+const SELF_EDITABLE = ['fname', 'lname', 'employee_id', 'password', 'idleTimeoutMinutes'];
 const HEAD_EDITABLE_SAME_DEPT = ['fname', 'lname', 'employee_id', 'oic_start', 'oic_end', 'disabled'];
 const ADMIN_EDITABLE = [
   'fname', 'lname', 'employee_id', 'email', 'role', 'branch',
-  'departmentCode', 'oic_start', 'oic_end', 'disabled', 'password',
+  'departmentCode', 'oic_start', 'oic_end', 'disabled', 'password', 'idleTimeoutMinutes',
 ];
 
 export const POST = withAuth(async (request, requester) => {
@@ -136,6 +136,15 @@ export const POST = withAuth(async (request, requester) => {
           );
         }
         updateData.email = emailNorm;
+      } else if (field === 'idleTimeoutMinutes') {
+        const mins = Number(value);
+        if (!Number.isInteger(mins) || mins < 0 || mins > 10080) {
+          return NextResponse.json(
+            { success: false, message: 'Idle timeout must be between 0 (Never) and 10,080 minutes (7 days).' },
+            { status: 400 },
+          );
+        }
+        updateData.idleTimeoutMinutes = mins;
       } else if (field === 'role' || field === 'branch' || field === 'departmentCode') {
         // These are admin-only (already gated by allowedFields — this branch is a safety net)
         updateData[field] = value;
@@ -166,9 +175,18 @@ export const POST = withAuth(async (request, requester) => {
       }
     }
 
+    // 🆕 Conditionally revoke sessions for security-sensitive changes
+    const SESSION_REVOKING_FIELDS = [
+      'password', 'role', 'disabled', 'departmentCode', 'oic_start', 'oic_end', 'email',
+    ];
+    const shouldRevoke = Object.keys(updateData).some((k) => SESSION_REVOKING_FIELDS.includes(k));
+
     const updated = await prisma.user.update({
       where: { id: existing.id },
-      data: updateData,
+      data: {
+        ...updateData,
+        ...(shouldRevoke && { sessionVersion: { increment: 1 } }),
+      },
     });
 
     updatedUsers.push({

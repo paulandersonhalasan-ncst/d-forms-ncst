@@ -8,30 +8,12 @@ import {
   sendEmailChangedSecurityNotice,
 } from "../../../../lib/email_notification";
 import { randomInt } from 'crypto';
+import { getAuthenticatedUser, unauthorizedResponse } from '../../../../lib/auth';
 
 const ALLOWED_DOMAIN = "@ncst.edu.ph";
 const OTP_EXPIRY_MS = 10 * 60 * 1000;      // 10 minutes
 const RESEND_COOLDOWN_MS = 60 * 1000;      // 60 seconds
 const PRIVILEGED_ROLES = ["SuperUser", "Admin"];
-
-async function getAuthenticatedUser(request) {
-  const cookieHeader = request.headers.get("cookie") || "";
-  const sessionCookie = cookieHeader
-    .split(";")
-    .map((c) => c.trim())
-    .find((c) => c.startsWith("session_token="));
-  if (!sessionCookie) return null;
-  try {
-    const token = sessionCookie.split("=")[1];
-    const secret = new TextEncoder().encode(process.env.JWT_SECRET);
-    const { payload } = await jwtVerify(token, secret);
-    const userId = payload?.id ? String(payload.id) : null;
-    if (!userId) return null;
-    return await prisma.user.findUnique({ where: { id: userId } });
-  } catch {
-    return null;
-  }
-}
 
 function normalizeEmail(raw) {
   return String(raw || "").trim().toLowerCase();
@@ -41,10 +23,7 @@ export async function POST(request) {
   try {
     const user = await getAuthenticatedUser(request);
     if (!user) {
-      return NextResponse.json(
-        { success: false, message: "Unauthorized" },
-        { status: 401 },
-      );
+      return unauthorizedResponse("Not authenticated");
     }
 
     const body = await request.json().catch(() => ({}));
@@ -130,7 +109,10 @@ export async function POST(request) {
       try {
         await prisma.user.update({
           where: { id: user.id },
-          data: { email: newEmail },
+          data: {
+            email: newEmail,
+            sessionVersion: { increment: 1 },
+          },
         });
       } catch (err) {
         console.error("[email-change] privileged update failed:", err);

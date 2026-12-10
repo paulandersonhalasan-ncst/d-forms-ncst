@@ -24,7 +24,7 @@ async function requireSuperUser(request) {
 export async function POST(request) {
   const user = await requireSuperUser(request);
   if (!user) {
-    return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
+    return unauthorizedResponse("Unauthorized");
   }
 
   const body = await request.json();

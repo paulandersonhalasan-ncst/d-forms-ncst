@@ -3,25 +3,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '../../../../prisma/prisma';
 import { jwtVerify } from 'jose';
 import { logActivity } from '../../../lib/logger';
-
-async function getAuthenticatedUser(request) {
-  const cookieHeader = request.headers.get('cookie') || '';
-  if (!cookieHeader) return null;
-  const parts = cookieHeader.split(';').map(c => c.trim());
-  const sessionCookie = parts.find(c => c.startsWith('session_token='));
-  if (!sessionCookie) return null;
-  const token = sessionCookie.split('=')[1];
-  try {
-    const secret = new TextEncoder().encode(process.env.JWT_SECRET);
-    const { payload } = await jwtVerify(token, secret);
-    const userId = payload?.id ? String(payload.id) : null;
-    if (!userId) return null;
-    return await prisma.user.findUnique({ where: { id: userId } });
-  } catch (err) {
-    console.error('JWT verify fail:', err);
-    return null;
-  }
-}
+import { getAuthenticatedUser } from '../../../lib/auth';
 
 function isHeadOrOIC(user) {
   if (!user) return false;
@@ -68,7 +50,7 @@ const DEFAULTS = {
 
 export async function GET(request) {
   const user = await getAuthenticatedUser(request);
-  if (!user) return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
+  if (!user) return unauthorizedResponse("Not authenticated");
 
   try {
     const settings = await prisma.systemSettings.findUnique({ where: { id: 'single' } });
@@ -81,7 +63,7 @@ export async function GET(request) {
 
 export async function PUT(request) {
   const user = await getAuthenticatedUser(request);
-  if (!user) return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
+  if (!user) return unauthorizedResponse("Not authenticated");
 
   const isSuperUser = user.role === 'SuperUser';
   const isItoMainHeadOrOic = user.departmentCode === 'ITO-MAIN' && isHeadOrOIC(user);

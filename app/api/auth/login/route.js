@@ -28,6 +28,7 @@ async function signSessionToken(user) {
     role: user.role,
     oic_start: user.oic_start,
     oic_end: user.oic_end,
+    sv: user.sessionVersion ?? 0,
   })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
@@ -326,19 +327,24 @@ async function finishLogin(request, authenticatedUser, ip) {
   await prisma.loginLog.create({
     data: { email: authenticatedUser.email, status: 'SUCCESS', ip_address: ip },
   });
-  await prisma.user.update({
+
+  // 🔐 Increment sessionVersion so any previous device's JWT immediately mismatches
+  const updatedUser = await prisma.user.update({
     where: { id: authenticatedUser.id },
-    data: { last_login: new Date() },
+    data: {
+      last_login: new Date(),
+      sessionVersion: { increment: 1 },
+    },
   });
 
   try {
     await logActivity({
-      req: request, userId: authenticatedUser.id, email: authenticatedUser.email,
+      req: request, userId: updatedUser.id, email: updatedUser.email,
       action: 'LOGIN_SUCCESS', details: JSON.stringify({ ip }),
     });
   } catch (err) { console.error('log fail:', err); }
 
-  const token = await signSessionToken(authenticatedUser);
+  const token = await signSessionToken(updatedUser);
 
   const response = Response.json({
     success: true,

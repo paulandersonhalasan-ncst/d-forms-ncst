@@ -1,30 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '../../../../prisma/prisma';
 import { jwtVerify } from 'jose';
-
-// ==========================================
-// AUTHENTICATION HELPER
-// ==========================================
-async function getAuthenticatedUser(request) {
-  const cookieHeader = request.headers.get('cookie') || '';
-  if (!cookieHeader) return null;
-
-  const cookieParts = cookieHeader.split(';').map((c) => c.trim());
-  const sessionCookie = cookieParts.find((c) => c.startsWith('session_token='));
-  if (!sessionCookie) return null;
-
-  const token = sessionCookie.split('=')[1];
-  try {
-    const secret = new TextEncoder().encode(process.env.JWT_SECRET);
-    const { payload } = await jwtVerify(token, secret);
-    const userId = payload?.id ? String(payload.id) : null;
-    if (!userId) return null;
-    return await prisma.user.findUnique({ where: { id: userId } });
-  } catch (err) {
-    console.error('JWT verification failed:', err);
-    return null;
-  }
-}
+import { getAuthenticatedUser, unauthorizedResponse } from '../../../lib/auth';
 
 // ==========================================
 // POST /api/frf/check_schedule
@@ -34,7 +11,7 @@ export async function POST(request) {
   try {
     const user = await getAuthenticatedUser(request);
     if (!user) {
-      return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
+      return unauthorizedResponse("Not authenticated");
     }
 
     const body = await request.json();

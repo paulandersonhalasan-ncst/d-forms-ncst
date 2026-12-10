@@ -53,6 +53,10 @@ model User {
 
   //disabled account hook
   disabled    Boolean   @default(false)
+  // 🆕 JWT revocation
+  sessionVersion  Int  @default(0)
+  // 🆕 User-configurable idle timeout in minutes (0 = Off / Never)
+  idleTimeoutMinutes Int @default(15)
 
   // 🆕 Facility Reservation relations
   facilityRequests     FacilityReservation[]    @relation("FacilityRequestor")

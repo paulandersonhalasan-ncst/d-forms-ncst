@@ -20,8 +20,20 @@ export type UserModel = runtime.Types.Result.DefaultSelection<Prisma.$UserPayloa
 
 export type AggregateUser = {
   _count: UserCountAggregateOutputType | null
+  _avg: UserAvgAggregateOutputType | null
+  _sum: UserSumAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
   _max: UserMaxAggregateOutputType | null
+}
+
+export type UserAvgAggregateOutputType = {
+  sessionVersion: number | null
+  idleTimeoutMinutes: number | null
+}
+
+export type UserSumAggregateOutputType = {
+  sessionVersion: number | null
+  idleTimeoutMinutes: number | null
 }
 
 export type UserMinAggregateOutputType = {
@@ -43,6 +55,8 @@ export type UserMinAggregateOutputType = {
   oic_start: string | null
   oic_end: string | null
   disabled: boolean | null
+  sessionVersion: number | null
+  idleTimeoutMinutes: number | null
 }
 
 export type UserMaxAggregateOutputType = {
@@ -64,6 +78,8 @@ export type UserMaxAggregateOutputType = {
   oic_start: string | null
   oic_end: string | null
   disabled: boolean | null
+  sessionVersion: number | null
+  idleTimeoutMinutes: number | null
 }
 
 export type UserCountAggregateOutputType = {
@@ -85,9 +101,21 @@ export type UserCountAggregateOutputType = {
   oic_start: number
   oic_end: number
   disabled: number
+  sessionVersion: number
+  idleTimeoutMinutes: number
   _all: number
 }
 
+
+export type UserAvgAggregateInputType = {
+  sessionVersion?: true
+  idleTimeoutMinutes?: true
+}
+
+export type UserSumAggregateInputType = {
+  sessionVersion?: true
+  idleTimeoutMinutes?: true
+}
 
 export type UserMinAggregateInputType = {
   id?: true
@@ -108,6 +136,8 @@ export type UserMinAggregateInputType = {
   oic_start?: true
   oic_end?: true
   disabled?: true
+  sessionVersion?: true
+  idleTimeoutMinutes?: true
 }
 
 export type UserMaxAggregateInputType = {
@@ -129,6 +159,8 @@ export type UserMaxAggregateInputType = {
   oic_start?: true
   oic_end?: true
   disabled?: true
+  sessionVersion?: true
+  idleTimeoutMinutes?: true
 }
 
 export type UserCountAggregateInputType = {
@@ -150,6 +182,8 @@ export type UserCountAggregateInputType = {
   oic_start?: true
   oic_end?: true
   disabled?: true
+  sessionVersion?: true
+  idleTimeoutMinutes?: true
   _all?: true
 }
 
@@ -191,6 +225,18 @@ export type UserAggregateArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: UserAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: UserSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: UserMinAggregateInputType
@@ -221,6 +267,8 @@ export type UserGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalArg
   take?: number
   skip?: number
   _count?: UserCountAggregateInputType | true
+  _avg?: UserAvgAggregateInputType
+  _sum?: UserSumAggregateInputType
   _min?: UserMinAggregateInputType
   _max?: UserMaxAggregateInputType
 }
@@ -244,7 +292,11 @@ export type UserGroupByOutputType = {
   oic_start: string | null
   oic_end: string | null
   disabled: boolean
+  sessionVersion: number
+  idleTimeoutMinutes: number
   _count: UserCountAggregateOutputType | null
+  _avg: UserAvgAggregateOutputType | null
+  _sum: UserSumAggregateOutputType | null
   _min: UserMinAggregateOutputType | null
   _max: UserMaxAggregateOutputType | null
 }
@@ -286,6 +338,8 @@ export type UserWhereInput = {
   oic_start?: Prisma.StringNullableFilter<"User"> | string | null
   oic_end?: Prisma.StringNullableFilter<"User"> | string | null
   disabled?: Prisma.BoolFilter<"User"> | boolean
+  sessionVersion?: Prisma.IntFilter<"User"> | number
+  idleTimeoutMinutes?: Prisma.IntFilter<"User"> | number
   department?: Prisma.XOR<Prisma.DepartmentScalarRelationFilter, Prisma.DepartmentWhereInput>
   received_notif?: Prisma.NotificationListRelationFilter
   sent_notif?: Prisma.NotificationListRelationFilter
@@ -321,6 +375,8 @@ export type UserOrderByWithRelationInput = {
   oic_start?: Prisma.SortOrderInput | Prisma.SortOrder
   oic_end?: Prisma.SortOrderInput | Prisma.SortOrder
   disabled?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
+  idleTimeoutMinutes?: Prisma.SortOrder
   department?: Prisma.DepartmentOrderByWithRelationInput
   received_notif?: Prisma.NotificationOrderByRelationAggregateInput
   sent_notif?: Prisma.NotificationOrderByRelationAggregateInput
@@ -359,6 +415,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   oic_start?: Prisma.StringNullableFilter<"User"> | string | null
   oic_end?: Prisma.StringNullableFilter<"User"> | string | null
   disabled?: Prisma.BoolFilter<"User"> | boolean
+  sessionVersion?: Prisma.IntFilter<"User"> | number
+  idleTimeoutMinutes?: Prisma.IntFilter<"User"> | number
   department?: Prisma.XOR<Prisma.DepartmentScalarRelationFilter, Prisma.DepartmentWhereInput>
   received_notif?: Prisma.NotificationListRelationFilter
   sent_notif?: Prisma.NotificationListRelationFilter
@@ -394,9 +452,13 @@ export type UserOrderByWithAggregationInput = {
   oic_start?: Prisma.SortOrderInput | Prisma.SortOrder
   oic_end?: Prisma.SortOrderInput | Prisma.SortOrder
   disabled?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
+  idleTimeoutMinutes?: Prisma.SortOrder
   _count?: Prisma.UserCountOrderByAggregateInput
+  _avg?: Prisma.UserAvgOrderByAggregateInput
   _max?: Prisma.UserMaxOrderByAggregateInput
   _min?: Prisma.UserMinOrderByAggregateInput
+  _sum?: Prisma.UserSumOrderByAggregateInput
 }
 
 export type UserScalarWhereWithAggregatesInput = {
@@ -421,6 +483,8 @@ export type UserScalarWhereWithAggregatesInput = {
   oic_start?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   oic_end?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   disabled?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  sessionVersion?: Prisma.IntWithAggregatesFilter<"User"> | number
+  idleTimeoutMinutes?: Prisma.IntWithAggregatesFilter<"User"> | number
 }
 
 export type UserCreateInput = {
@@ -441,6 +505,8 @@ export type UserCreateInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
   department: Prisma.DepartmentCreateNestedOneWithoutUsersInput
   received_notif?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   sent_notif?: Prisma.NotificationCreateNestedManyWithoutSenderInput
@@ -476,6 +542,8 @@ export type UserUncheckedCreateInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
   received_notif?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   sent_notif?: Prisma.NotificationUncheckedCreateNestedManyWithoutSenderInput
   login_logs?: Prisma.LoginLogUncheckedCreateNestedManyWithoutUserInput
@@ -509,6 +577,8 @@ export type UserUpdateInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   department?: Prisma.DepartmentUpdateOneRequiredWithoutUsersNestedInput
   received_notif?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   sent_notif?: Prisma.NotificationUpdateManyWithoutSenderNestedInput
@@ -544,6 +614,8 @@ export type UserUncheckedUpdateInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   received_notif?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   sent_notif?: Prisma.NotificationUncheckedUpdateManyWithoutSenderNestedInput
   login_logs?: Prisma.LoginLogUncheckedUpdateManyWithoutUserNestedInput
@@ -578,6 +650,8 @@ export type UserCreateManyInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
 }
 
 export type UserUpdateManyMutationInput = {
@@ -598,6 +672,8 @@ export type UserUpdateManyMutationInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type UserUncheckedUpdateManyInput = {
@@ -619,6 +695,8 @@ export type UserUncheckedUpdateManyInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type UserCountOrderByAggregateInput = {
@@ -640,6 +718,13 @@ export type UserCountOrderByAggregateInput = {
   oic_start?: Prisma.SortOrder
   oic_end?: Prisma.SortOrder
   disabled?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
+  idleTimeoutMinutes?: Prisma.SortOrder
+}
+
+export type UserAvgOrderByAggregateInput = {
+  sessionVersion?: Prisma.SortOrder
+  idleTimeoutMinutes?: Prisma.SortOrder
 }
 
 export type UserMaxOrderByAggregateInput = {
@@ -661,6 +746,8 @@ export type UserMaxOrderByAggregateInput = {
   oic_start?: Prisma.SortOrder
   oic_end?: Prisma.SortOrder
   disabled?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
+  idleTimeoutMinutes?: Prisma.SortOrder
 }
 
 export type UserMinOrderByAggregateInput = {
@@ -682,6 +769,13 @@ export type UserMinOrderByAggregateInput = {
   oic_start?: Prisma.SortOrder
   oic_end?: Prisma.SortOrder
   disabled?: Prisma.SortOrder
+  sessionVersion?: Prisma.SortOrder
+  idleTimeoutMinutes?: Prisma.SortOrder
+}
+
+export type UserSumOrderByAggregateInput = {
+  sessionVersion?: Prisma.SortOrder
+  idleTimeoutMinutes?: Prisma.SortOrder
 }
 
 export type UserScalarRelationFilter = {
@@ -730,6 +824,14 @@ export type BoolFieldUpdateOperationsInput = {
 
 export type NullableStringFieldUpdateOperationsInput = {
   set?: string | null
+}
+
+export type IntFieldUpdateOperationsInput = {
+  set?: number
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type UserCreateNestedOneWithoutEmailChangeRequestsInput = {
@@ -984,6 +1086,8 @@ export type UserCreateWithoutEmailChangeRequestsInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
   department: Prisma.DepartmentCreateNestedOneWithoutUsersInput
   received_notif?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   sent_notif?: Prisma.NotificationCreateNestedManyWithoutSenderInput
@@ -1018,6 +1122,8 @@ export type UserUncheckedCreateWithoutEmailChangeRequestsInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
   received_notif?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   sent_notif?: Prisma.NotificationUncheckedCreateNestedManyWithoutSenderInput
   login_logs?: Prisma.LoginLogUncheckedCreateNestedManyWithoutUserInput
@@ -1066,6 +1172,8 @@ export type UserUpdateWithoutEmailChangeRequestsInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   department?: Prisma.DepartmentUpdateOneRequiredWithoutUsersNestedInput
   received_notif?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   sent_notif?: Prisma.NotificationUpdateManyWithoutSenderNestedInput
@@ -1100,6 +1208,8 @@ export type UserUncheckedUpdateWithoutEmailChangeRequestsInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   received_notif?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   sent_notif?: Prisma.NotificationUncheckedUpdateManyWithoutSenderNestedInput
   login_logs?: Prisma.LoginLogUncheckedUpdateManyWithoutUserNestedInput
@@ -1132,6 +1242,8 @@ export type UserCreateWithoutDepartmentInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
   received_notif?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   sent_notif?: Prisma.NotificationCreateNestedManyWithoutSenderInput
   login_logs?: Prisma.LoginLogCreateNestedManyWithoutUserInput
@@ -1165,6 +1277,8 @@ export type UserUncheckedCreateWithoutDepartmentInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
   received_notif?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   sent_notif?: Prisma.NotificationUncheckedCreateNestedManyWithoutSenderInput
   login_logs?: Prisma.LoginLogUncheckedCreateNestedManyWithoutUserInput
@@ -1228,6 +1342,8 @@ export type UserScalarWhereInput = {
   oic_start?: Prisma.StringNullableFilter<"User"> | string | null
   oic_end?: Prisma.StringNullableFilter<"User"> | string | null
   disabled?: Prisma.BoolFilter<"User"> | boolean
+  sessionVersion?: Prisma.IntFilter<"User"> | number
+  idleTimeoutMinutes?: Prisma.IntFilter<"User"> | number
 }
 
 export type UserCreateWithoutActivity_logsInput = {
@@ -1248,6 +1364,8 @@ export type UserCreateWithoutActivity_logsInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
   department: Prisma.DepartmentCreateNestedOneWithoutUsersInput
   received_notif?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   sent_notif?: Prisma.NotificationCreateNestedManyWithoutSenderInput
@@ -1282,6 +1400,8 @@ export type UserUncheckedCreateWithoutActivity_logsInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
   received_notif?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   sent_notif?: Prisma.NotificationUncheckedCreateNestedManyWithoutSenderInput
   login_logs?: Prisma.LoginLogUncheckedCreateNestedManyWithoutUserInput
@@ -1330,6 +1450,8 @@ export type UserUpdateWithoutActivity_logsInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   department?: Prisma.DepartmentUpdateOneRequiredWithoutUsersNestedInput
   received_notif?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   sent_notif?: Prisma.NotificationUpdateManyWithoutSenderNestedInput
@@ -1364,6 +1486,8 @@ export type UserUncheckedUpdateWithoutActivity_logsInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   received_notif?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   sent_notif?: Prisma.NotificationUncheckedUpdateManyWithoutSenderNestedInput
   login_logs?: Prisma.LoginLogUncheckedUpdateManyWithoutUserNestedInput
@@ -1396,6 +1520,8 @@ export type UserCreateWithoutReceived_notifInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
   department: Prisma.DepartmentCreateNestedOneWithoutUsersInput
   sent_notif?: Prisma.NotificationCreateNestedManyWithoutSenderInput
   login_logs?: Prisma.LoginLogCreateNestedManyWithoutUserInput
@@ -1430,6 +1556,8 @@ export type UserUncheckedCreateWithoutReceived_notifInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
   sent_notif?: Prisma.NotificationUncheckedCreateNestedManyWithoutSenderInput
   login_logs?: Prisma.LoginLogUncheckedCreateNestedManyWithoutUserInput
   activity_logs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutUserInput
@@ -1467,6 +1595,8 @@ export type UserCreateWithoutSent_notifInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
   department: Prisma.DepartmentCreateNestedOneWithoutUsersInput
   received_notif?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   login_logs?: Prisma.LoginLogCreateNestedManyWithoutUserInput
@@ -1501,6 +1631,8 @@ export type UserUncheckedCreateWithoutSent_notifInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
   received_notif?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   login_logs?: Prisma.LoginLogUncheckedCreateNestedManyWithoutUserInput
   activity_logs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutUserInput
@@ -1549,6 +1681,8 @@ export type UserUpdateWithoutReceived_notifInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   department?: Prisma.DepartmentUpdateOneRequiredWithoutUsersNestedInput
   sent_notif?: Prisma.NotificationUpdateManyWithoutSenderNestedInput
   login_logs?: Prisma.LoginLogUpdateManyWithoutUserNestedInput
@@ -1583,6 +1717,8 @@ export type UserUncheckedUpdateWithoutReceived_notifInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   sent_notif?: Prisma.NotificationUncheckedUpdateManyWithoutSenderNestedInput
   login_logs?: Prisma.LoginLogUncheckedUpdateManyWithoutUserNestedInput
   activity_logs?: Prisma.ActivityLogUncheckedUpdateManyWithoutUserNestedInput
@@ -1626,6 +1762,8 @@ export type UserUpdateWithoutSent_notifInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   department?: Prisma.DepartmentUpdateOneRequiredWithoutUsersNestedInput
   received_notif?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   login_logs?: Prisma.LoginLogUpdateManyWithoutUserNestedInput
@@ -1660,6 +1798,8 @@ export type UserUncheckedUpdateWithoutSent_notifInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   received_notif?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   login_logs?: Prisma.LoginLogUncheckedUpdateManyWithoutUserNestedInput
   activity_logs?: Prisma.ActivityLogUncheckedUpdateManyWithoutUserNestedInput
@@ -1692,6 +1832,8 @@ export type UserCreateWithoutLogin_logsInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
   department: Prisma.DepartmentCreateNestedOneWithoutUsersInput
   received_notif?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   sent_notif?: Prisma.NotificationCreateNestedManyWithoutSenderInput
@@ -1726,6 +1868,8 @@ export type UserUncheckedCreateWithoutLogin_logsInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
   received_notif?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   sent_notif?: Prisma.NotificationUncheckedCreateNestedManyWithoutSenderInput
   activity_logs?: Prisma.ActivityLogUncheckedCreateNestedManyWithoutUserInput
@@ -1774,6 +1918,8 @@ export type UserUpdateWithoutLogin_logsInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   department?: Prisma.DepartmentUpdateOneRequiredWithoutUsersNestedInput
   received_notif?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   sent_notif?: Prisma.NotificationUpdateManyWithoutSenderNestedInput
@@ -1808,6 +1954,8 @@ export type UserUncheckedUpdateWithoutLogin_logsInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   received_notif?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   sent_notif?: Prisma.NotificationUncheckedUpdateManyWithoutSenderNestedInput
   activity_logs?: Prisma.ActivityLogUncheckedUpdateManyWithoutUserNestedInput
@@ -1840,6 +1988,8 @@ export type UserCreateWithoutMemosCreatedInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
   department: Prisma.DepartmentCreateNestedOneWithoutUsersInput
   received_notif?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   sent_notif?: Prisma.NotificationCreateNestedManyWithoutSenderInput
@@ -1874,6 +2024,8 @@ export type UserUncheckedCreateWithoutMemosCreatedInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
   received_notif?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   sent_notif?: Prisma.NotificationUncheckedCreateNestedManyWithoutSenderInput
   login_logs?: Prisma.LoginLogUncheckedCreateNestedManyWithoutUserInput
@@ -1922,6 +2074,8 @@ export type UserUpdateWithoutMemosCreatedInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   department?: Prisma.DepartmentUpdateOneRequiredWithoutUsersNestedInput
   received_notif?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   sent_notif?: Prisma.NotificationUpdateManyWithoutSenderNestedInput
@@ -1956,6 +2110,8 @@ export type UserUncheckedUpdateWithoutMemosCreatedInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   received_notif?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   sent_notif?: Prisma.NotificationUncheckedUpdateManyWithoutSenderNestedInput
   login_logs?: Prisma.LoginLogUncheckedUpdateManyWithoutUserNestedInput
@@ -1988,6 +2144,8 @@ export type UserCreateWithoutFacilityRequestsInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
   department: Prisma.DepartmentCreateNestedOneWithoutUsersInput
   received_notif?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   sent_notif?: Prisma.NotificationCreateNestedManyWithoutSenderInput
@@ -2022,6 +2180,8 @@ export type UserUncheckedCreateWithoutFacilityRequestsInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
   received_notif?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   sent_notif?: Prisma.NotificationUncheckedCreateNestedManyWithoutSenderInput
   login_logs?: Prisma.LoginLogUncheckedCreateNestedManyWithoutUserInput
@@ -2059,6 +2219,8 @@ export type UserCreateWithoutOcmEditsInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
   department: Prisma.DepartmentCreateNestedOneWithoutUsersInput
   received_notif?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   sent_notif?: Prisma.NotificationCreateNestedManyWithoutSenderInput
@@ -2093,6 +2255,8 @@ export type UserUncheckedCreateWithoutOcmEditsInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
   received_notif?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   sent_notif?: Prisma.NotificationUncheckedCreateNestedManyWithoutSenderInput
   login_logs?: Prisma.LoginLogUncheckedCreateNestedManyWithoutUserInput
@@ -2130,6 +2294,8 @@ export type UserCreateWithoutPackUpDoneReservationsInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
   department: Prisma.DepartmentCreateNestedOneWithoutUsersInput
   received_notif?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   sent_notif?: Prisma.NotificationCreateNestedManyWithoutSenderInput
@@ -2164,6 +2330,8 @@ export type UserUncheckedCreateWithoutPackUpDoneReservationsInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
   received_notif?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   sent_notif?: Prisma.NotificationUncheckedCreateNestedManyWithoutSenderInput
   login_logs?: Prisma.LoginLogUncheckedCreateNestedManyWithoutUserInput
@@ -2212,6 +2380,8 @@ export type UserUpdateWithoutFacilityRequestsInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   department?: Prisma.DepartmentUpdateOneRequiredWithoutUsersNestedInput
   received_notif?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   sent_notif?: Prisma.NotificationUpdateManyWithoutSenderNestedInput
@@ -2246,6 +2416,8 @@ export type UserUncheckedUpdateWithoutFacilityRequestsInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   received_notif?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   sent_notif?: Prisma.NotificationUncheckedUpdateManyWithoutSenderNestedInput
   login_logs?: Prisma.LoginLogUncheckedUpdateManyWithoutUserNestedInput
@@ -2289,6 +2461,8 @@ export type UserUpdateWithoutOcmEditsInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   department?: Prisma.DepartmentUpdateOneRequiredWithoutUsersNestedInput
   received_notif?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   sent_notif?: Prisma.NotificationUpdateManyWithoutSenderNestedInput
@@ -2323,6 +2497,8 @@ export type UserUncheckedUpdateWithoutOcmEditsInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   received_notif?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   sent_notif?: Prisma.NotificationUncheckedUpdateManyWithoutSenderNestedInput
   login_logs?: Prisma.LoginLogUncheckedUpdateManyWithoutUserNestedInput
@@ -2366,6 +2542,8 @@ export type UserUpdateWithoutPackUpDoneReservationsInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   department?: Prisma.DepartmentUpdateOneRequiredWithoutUsersNestedInput
   received_notif?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   sent_notif?: Prisma.NotificationUpdateManyWithoutSenderNestedInput
@@ -2400,6 +2578,8 @@ export type UserUncheckedUpdateWithoutPackUpDoneReservationsInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   received_notif?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   sent_notif?: Prisma.NotificationUncheckedUpdateManyWithoutSenderNestedInput
   login_logs?: Prisma.LoginLogUncheckedUpdateManyWithoutUserNestedInput
@@ -2432,6 +2612,8 @@ export type UserCreateWithoutApprovalsPerformedInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
   department: Prisma.DepartmentCreateNestedOneWithoutUsersInput
   received_notif?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   sent_notif?: Prisma.NotificationCreateNestedManyWithoutSenderInput
@@ -2466,6 +2648,8 @@ export type UserUncheckedCreateWithoutApprovalsPerformedInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
   received_notif?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   sent_notif?: Prisma.NotificationUncheckedCreateNestedManyWithoutSenderInput
   login_logs?: Prisma.LoginLogUncheckedCreateNestedManyWithoutUserInput
@@ -2514,6 +2698,8 @@ export type UserUpdateWithoutApprovalsPerformedInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   department?: Prisma.DepartmentUpdateOneRequiredWithoutUsersNestedInput
   received_notif?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   sent_notif?: Prisma.NotificationUpdateManyWithoutSenderNestedInput
@@ -2548,6 +2734,8 @@ export type UserUncheckedUpdateWithoutApprovalsPerformedInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   received_notif?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   sent_notif?: Prisma.NotificationUncheckedUpdateManyWithoutSenderNestedInput
   login_logs?: Prisma.LoginLogUncheckedUpdateManyWithoutUserNestedInput
@@ -2580,6 +2768,8 @@ export type UserCreateWithoutFacilityAssignmentsInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
   department: Prisma.DepartmentCreateNestedOneWithoutUsersInput
   received_notif?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   sent_notif?: Prisma.NotificationCreateNestedManyWithoutSenderInput
@@ -2614,6 +2804,8 @@ export type UserUncheckedCreateWithoutFacilityAssignmentsInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
   received_notif?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   sent_notif?: Prisma.NotificationUncheckedCreateNestedManyWithoutSenderInput
   login_logs?: Prisma.LoginLogUncheckedCreateNestedManyWithoutUserInput
@@ -2662,6 +2854,8 @@ export type UserUpdateWithoutFacilityAssignmentsInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   department?: Prisma.DepartmentUpdateOneRequiredWithoutUsersNestedInput
   received_notif?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   sent_notif?: Prisma.NotificationUpdateManyWithoutSenderNestedInput
@@ -2696,6 +2890,8 @@ export type UserUncheckedUpdateWithoutFacilityAssignmentsInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   received_notif?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   sent_notif?: Prisma.NotificationUncheckedUpdateManyWithoutSenderNestedInput
   login_logs?: Prisma.LoginLogUncheckedUpdateManyWithoutUserNestedInput
@@ -2728,6 +2924,8 @@ export type UserCreateWithoutLoginOtpsInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
   department: Prisma.DepartmentCreateNestedOneWithoutUsersInput
   received_notif?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   sent_notif?: Prisma.NotificationCreateNestedManyWithoutSenderInput
@@ -2762,6 +2960,8 @@ export type UserUncheckedCreateWithoutLoginOtpsInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
   received_notif?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   sent_notif?: Prisma.NotificationUncheckedCreateNestedManyWithoutSenderInput
   login_logs?: Prisma.LoginLogUncheckedCreateNestedManyWithoutUserInput
@@ -2810,6 +3010,8 @@ export type UserUpdateWithoutLoginOtpsInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   department?: Prisma.DepartmentUpdateOneRequiredWithoutUsersNestedInput
   received_notif?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   sent_notif?: Prisma.NotificationUpdateManyWithoutSenderNestedInput
@@ -2844,6 +3046,8 @@ export type UserUncheckedUpdateWithoutLoginOtpsInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   received_notif?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   sent_notif?: Prisma.NotificationUncheckedUpdateManyWithoutSenderNestedInput
   login_logs?: Prisma.LoginLogUncheckedUpdateManyWithoutUserNestedInput
@@ -2876,6 +3080,8 @@ export type UserCreateWithoutBackupExportsInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
   department: Prisma.DepartmentCreateNestedOneWithoutUsersInput
   received_notif?: Prisma.NotificationCreateNestedManyWithoutRecipientInput
   sent_notif?: Prisma.NotificationCreateNestedManyWithoutSenderInput
@@ -2910,6 +3116,8 @@ export type UserUncheckedCreateWithoutBackupExportsInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
   received_notif?: Prisma.NotificationUncheckedCreateNestedManyWithoutRecipientInput
   sent_notif?: Prisma.NotificationUncheckedCreateNestedManyWithoutSenderInput
   login_logs?: Prisma.LoginLogUncheckedCreateNestedManyWithoutUserInput
@@ -2958,6 +3166,8 @@ export type UserUpdateWithoutBackupExportsInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   department?: Prisma.DepartmentUpdateOneRequiredWithoutUsersNestedInput
   received_notif?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   sent_notif?: Prisma.NotificationUpdateManyWithoutSenderNestedInput
@@ -2992,6 +3202,8 @@ export type UserUncheckedUpdateWithoutBackupExportsInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   received_notif?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   sent_notif?: Prisma.NotificationUncheckedUpdateManyWithoutSenderNestedInput
   login_logs?: Prisma.LoginLogUncheckedUpdateManyWithoutUserNestedInput
@@ -3024,6 +3236,8 @@ export type UserCreateManyDepartmentInput = {
   oic_start?: string | null
   oic_end?: string | null
   disabled?: boolean
+  sessionVersion?: number
+  idleTimeoutMinutes?: number
 }
 
 export type UserUpdateWithoutDepartmentInput = {
@@ -3044,6 +3258,8 @@ export type UserUpdateWithoutDepartmentInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   received_notif?: Prisma.NotificationUpdateManyWithoutRecipientNestedInput
   sent_notif?: Prisma.NotificationUpdateManyWithoutSenderNestedInput
   login_logs?: Prisma.LoginLogUpdateManyWithoutUserNestedInput
@@ -3077,6 +3293,8 @@ export type UserUncheckedUpdateWithoutDepartmentInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   received_notif?: Prisma.NotificationUncheckedUpdateManyWithoutRecipientNestedInput
   sent_notif?: Prisma.NotificationUncheckedUpdateManyWithoutSenderNestedInput
   login_logs?: Prisma.LoginLogUncheckedUpdateManyWithoutUserNestedInput
@@ -3110,6 +3328,8 @@ export type UserUncheckedUpdateManyWithoutDepartmentInput = {
   oic_start?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   oic_end?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   disabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  sessionVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  idleTimeoutMinutes?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 
@@ -3270,6 +3490,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   oic_start?: boolean
   oic_end?: boolean
   disabled?: boolean
+  sessionVersion?: boolean
+  idleTimeoutMinutes?: boolean
   department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
   received_notif?: boolean | Prisma.User$received_notifArgs<ExtArgs>
   sent_notif?: boolean | Prisma.User$sent_notifArgs<ExtArgs>
@@ -3306,6 +3528,8 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   oic_start?: boolean
   oic_end?: boolean
   disabled?: boolean
+  sessionVersion?: boolean
+  idleTimeoutMinutes?: boolean
   department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -3328,6 +3552,8 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   oic_start?: boolean
   oic_end?: boolean
   disabled?: boolean
+  sessionVersion?: boolean
+  idleTimeoutMinutes?: boolean
   department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -3350,9 +3576,11 @@ export type UserSelectScalar = {
   oic_start?: boolean
   oic_end?: boolean
   disabled?: boolean
+  sessionVersion?: boolean
+  idleTimeoutMinutes?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "employee_id" | "email" | "password" | "fname" | "lname" | "role" | "branch" | "createdAt" | "updatedAt" | "departmentCode" | "last_login" | "forgot_password" | "resetToken" | "resetTokenExpiry" | "oic_start" | "oic_end" | "disabled", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "employee_id" | "email" | "password" | "fname" | "lname" | "role" | "branch" | "createdAt" | "updatedAt" | "departmentCode" | "last_login" | "forgot_password" | "resetToken" | "resetTokenExpiry" | "oic_start" | "oic_end" | "disabled" | "sessionVersion" | "idleTimeoutMinutes", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   department?: boolean | Prisma.DepartmentDefaultArgs<ExtArgs>
   received_notif?: boolean | Prisma.User$received_notifArgs<ExtArgs>
@@ -3414,6 +3642,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     oic_start: string | null
     oic_end: string | null
     disabled: boolean
+    sessionVersion: number
+    idleTimeoutMinutes: number
   }, ExtArgs["result"]["user"]>
   composites: {}
 }
@@ -3869,6 +4099,8 @@ export interface UserFieldRefs {
   readonly oic_start: Prisma.FieldRef<"User", 'String'>
   readonly oic_end: Prisma.FieldRef<"User", 'String'>
   readonly disabled: Prisma.FieldRef<"User", 'Boolean'>
+  readonly sessionVersion: Prisma.FieldRef<"User", 'Int'>
+  readonly idleTimeoutMinutes: Prisma.FieldRef<"User", 'Int'>
 }
     
 

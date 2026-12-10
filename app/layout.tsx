@@ -6,7 +6,6 @@ import '@mantine/dates/styles.css';
 import './globals.css'; // Isama ang global CSS mo rito
 import { theme } from './theme'; // I-import ang theme na ginawa natin sa taas
 import { ModalsProvider } from '@mantine/modals'; // 🆕 I-import ito
-import { NotificationProvider } from './components/notifications/NotificationProvider';
 
 
 export const metadata = {
@@ -30,9 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <MantineProvider theme={theme} defaultColorScheme="auto">
           <ModalsProvider>
-            <NotificationProvider>
-              {children}
-            </NotificationProvider>
+            {children}
           </ModalsProvider>
         </MantineProvider>
       </body>

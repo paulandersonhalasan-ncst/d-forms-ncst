@@ -1,5 +1,4 @@
-// app/components/notifications/notificationProvider.tsx
-
+// app/components/notifications/NotificationProvider.tsx
 "use client";
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
@@ -13,7 +12,6 @@ export interface NotificationItem {
   createdAt?: string;
   recipientId?: string;
   senderId?: string;
-  // Routing metadata
   linkUrl?: string | null;
   entityType?: string | null;
   entityId?: string | null;
@@ -38,18 +36,32 @@ interface NotificationContextType {
 
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
 
-const fetcher = (url: string) => fetch(url).then(res => res.json());
+const fetcher = async (url: string) => {
+  const res = await fetch(url);
+  if (!res.ok) {
+    const err = new Error('Unauthorized or failed to fetch notifications') as Error & { status?: number };
+    err.status = res.status;
+    throw err;
+  }
+  return res.json();
+};
 
 export function NotificationProvider({ children }: { children: React.ReactNode }) {
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading] = useState(false);
+  const [stopped, setStopped] = useState(false);
 
   const { data, mutate, error } = useSWR<NotificationsResponse>(
-    '/api/notifications',
+    stopped ? null : '/api/notifications',
     fetcher,
     {
-      refreshInterval: 15000,
-      revalidateOnFocus: true,
+      refreshInterval: stopped ? 0 : 15000,
+      revalidateOnFocus: !stopped,
       shouldRetryOnError: false,
+      onError: (err: Error & { status?: number }) => {
+        if (err?.status === 401 || err?.status === 403) {
+          setStopped(true);
+        }
+      },
     }
   );
 
@@ -57,10 +69,11 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
   useEffect(() => {
+    if (stopped) return;
     const handleRefresh = () => mutate();
     window.addEventListener('refresh-notifications', handleRefresh);
     return () => window.removeEventListener('refresh-notifications', handleRefresh);
-  }, [mutate]);
+  }, [mutate, stopped]);
 
   const markAsRead = useCallback(async (id: string) => {
     try {
@@ -70,7 +83,7 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
           notifications: notifications.map((n) =>
             n.id === id ? { ...n, isRead: true } : n
           ),
-          count: (data?.count || 0) - 1,
+          count: Math.max(0, (data?.count || 0) - 1),
         },
         false
       );
@@ -132,8 +145,8 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
   }, [data, mutate]);
 
   const refresh = useCallback(() => {
-    mutate();
-  }, [mutate]);
+    if (!stopped) mutate();
+  }, [mutate, stopped]);
 
   const value: NotificationContextType = {
     notifications,

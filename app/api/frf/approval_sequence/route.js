@@ -4,23 +4,7 @@ import { prisma } from '../../../../prisma/prisma';
 import { jwtVerify } from 'jose';
 import { logActivity } from '../../../lib/logger';
 import { TRIGGER_KEYS, STEP_TYPES } from '../../../lib/approval_sequence_defaults';
-
-async function getAuthenticatedUser(request) {
-  const cookieHeader = request.headers.get('cookie') || '';
-  if (!cookieHeader) return null;
-  const sessionCookie = cookieHeader.split(';').map(c => c.trim()).find(c => c.startsWith('session_token='));
-  if (!sessionCookie) return null;
-  const token = sessionCookie.split('=')[1];
-  try {
-    const secret = new TextEncoder().encode(process.env.JWT_SECRET);
-    const { payload } = await jwtVerify(token, secret);
-    const userId = payload?.id ? String(payload.id) : null;
-    if (!userId) return null;
-    return await prisma.user.findUnique({ where: { id: userId } });
-  } catch {
-    return null;
-  }
-}
+import { getAuthenticatedUser, unauthorizedResponse } from '../../../lib/auth';
 
 // ==========================================
 // GET /api/frf/approval_sequence?formType=FRF
@@ -28,7 +12,7 @@ async function getAuthenticatedUser(request) {
 export async function GET(request) {
   try {
     const user = await getAuthenticatedUser(request);
-    if (!user) return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
+    if (!user) return unauthorizedResponse("Not authenticated");
 
     const { searchParams } = new URL(request.url);
     const formType = searchParams.get('formType') || 'FRF';
@@ -80,7 +64,7 @@ export async function GET(request) {
 export async function PUT(request) {
   try {
     const user = await getAuthenticatedUser(request);
-    if (!user) return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
+    if (!user) return unauthorizedResponse("Not authenticated");
 
     if (user.role !== 'SuperUser') {
       return NextResponse.json({ success: false, message: 'Only SuperUser can edit approval sequences' }, { status: 403 });

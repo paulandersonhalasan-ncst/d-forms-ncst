@@ -1,25 +1,8 @@
 import { NextResponse } from 'next/server';
 import { jwtVerify } from 'jose';
 import { prisma } from '../../../../../prisma/prisma';
+import { getAuthenticatedUser } from '../../../../lib/auth';
 
-async function getAuthenticatedUser(request) {
-  const cookieHeader = request.headers.get('cookie') || '';
-  if (!cookieHeader) return null;
-  const parts = cookieHeader.split(';').map((c) => c.trim());
-  const sessionCookie = parts.find((c) => c.startsWith('session_token='));
-  if (!sessionCookie) return null;
-  const sessionJwt = sessionCookie.split('=')[1];
-  try {
-    const secret = new TextEncoder().encode(process.env.JWT_SECRET);
-    const { payload } = await jwtVerify(sessionJwt, secret);
-    const userId = payload && payload.id ? String(payload.id) : null;
-    if (!userId) return null;
-    return await prisma.user.findUnique({ where: { id: userId } });
-  } catch (err) {
-    console.error('Session token verification failed:', err);
-    return null;
-  }
-}
 
 export async function GET(request) {
   const url = new URL(request.url);
@@ -52,7 +35,7 @@ export async function GET(request) {
   else if (id) {
     const user = await getAuthenticatedUser(request);
     if (!user || user.role !== 'SuperUser') {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
+      return unauthorizedResponse("Unauthorized");
     }
     record = await prisma.backupExport.findUnique({ where: { id } });
   }

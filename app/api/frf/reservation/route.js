@@ -3,6 +3,7 @@ import { prisma } from '../../../../prisma/prisma';
 import { jwtVerify } from 'jose';
 import { logActivity } from '../../../lib/logger';
 import { getUploadConfig, validateFiles } from '../../../lib/file_upload_guard';
+import { getAuthenticatedUser, unauthorizedResponse } from '../../../lib/auth';
 // import { writeFile, mkdir } from 'fs/promises';
 // import path from 'path';
 
@@ -42,30 +43,6 @@ async function verifyPassword(plainPassword, storedHash, userId) {
     });
   }
   return matches;
-}
-
-// ==========================================
-// HELPERS
-// ==========================================
-async function getAuthenticatedUser(request) {
-  const cookieHeader = request.headers.get('cookie') || '';
-  if (!cookieHeader) return null;
-
-  const cookieParts = cookieHeader.split(';').map((c) => c.trim());
-  const sessionCookie = cookieParts.find((c) => c.startsWith('session_token='));
-  if (!sessionCookie) return null;
-
-  const token = sessionCookie.split('=')[1];
-  try {
-    const secret = new TextEncoder().encode(process.env.JWT_SECRET);
-    const { payload } = await jwtVerify(token, secret);
-    const userId = payload?.id ? String(payload.id) : null;
-    if (!userId) return null;
-    return await prisma.user.findUnique({ where: { id: userId } });
-  } catch (err) {
-    console.error('JWT verification failed:', err);
-    return null;
-  }
 }
 
 // Helper para sa numeric validation
@@ -217,7 +194,7 @@ export async function GET(request) {
   try {
     const user = await getAuthenticatedUser(request);
     if (!user) {
-      return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
+      return unauthorizedResponse("Not authenticated");
     }
 
     const { searchParams } = new URL(request.url);
@@ -331,7 +308,7 @@ export async function POST(request) {
   try {
     const user = await getAuthenticatedUser(request);
     if (!user) {
-      return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
+      return unauthorizedResponse("Not authenticated");
     }
 
     const formData = await request.formData();
@@ -919,7 +896,7 @@ export async function PATCH(request) {
   try {
     const user = await getAuthenticatedUser(request);
     if (!user) {
-      return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
+      return unauthorizedResponse("Not authenticated");
     }
 
     const contentType = request.headers.get('content-type') || '';
@@ -3831,7 +3808,7 @@ export async function DELETE(request) {
   try {
     const user = await getAuthenticatedUser(request);
     if (!user) {
-      return NextResponse.json({ success: false, message: 'Unauthorized' }, { status: 401 });
+      return unauthorizedResponse("Not authenticated");
     }
 
     const { searchParams } = new URL(request.url);

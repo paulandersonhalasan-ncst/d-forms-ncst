@@ -17,9 +17,15 @@ async function verifyTempToken(token) {
 async function signSessionToken(user) {
   const secret = new TextEncoder().encode(process.env.JWT_SECRET);
   return await new SignJWT({
-    id: user.id, email: user.email, fname: user.fname, lname: user.lname,
-    departmentCode: user.departmentCode, role: user.role,
-    oic_start: user.oic_start, oic_end: user.oic_end,
+    id: user.id,
+    email: user.email,
+    fname: user.fname,
+    lname: user.lname,
+    departmentCode: user.departmentCode,
+    role: user.role,
+    oic_start: user.oic_start,
+    oic_end: user.oic_end,
+    sv: user.sessionVersion ?? 0,
   })
     .setProtectedHeader({ alg: 'HS256' })
     .setIssuedAt()
@@ -157,16 +163,23 @@ export async function POST(request) {
     await prisma.loginLog.create({
       data: { email: user.email, status: 'SUCCESS', ip_address: ip },
     });
-    await prisma.user.update({ where: { id: user.id }, data: { last_login: new Date() } });
+    // 🆕 Bump sessionVersion so this login kicks out any prior session
+    const updatedUser = await prisma.user.update({
+      where: { id: user.id },
+      data: {
+        last_login: new Date(),
+        sessionVersion: { increment: 1 },
+      },
+    });
 
     try {
       await logActivity({
-        req: request, userId: user.id, email: user.email,
+        req: request, userId: updatedUser.id, email: updatedUser.email,
         action: 'LOGIN_SUCCESS', details: JSON.stringify({ ip, viaOtp: true }),
       });
     } catch (err) { console.error('log fail:', err); }
 
-    const token = await signSessionToken(user);
+    const token = await signSessionToken(updatedUser);
     const response = Response.json({
       success: true,
       message: 'Login successful',

@@ -2198,7 +2198,9 @@ export const UserScalarFieldEnum = {
   resetTokenExpiry: 'resetTokenExpiry',
   oic_start: 'oic_start',
   oic_end: 'oic_end',
-  disabled: 'disabled'
+  disabled: 'disabled',
+  sessionVersion: 'sessionVersion',
+  idleTimeoutMinutes: 'idleTimeoutMinutes'
 } as const
 
 export type UserScalarFieldEnum = (typeof UserScalarFieldEnum)[keyof typeof UserScalarFieldEnum]
