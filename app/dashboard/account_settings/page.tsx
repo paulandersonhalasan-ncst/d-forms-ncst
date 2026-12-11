@@ -46,7 +46,6 @@ const ALLOWED_DOMAIN = "@ncst.edu.ph";
 const PRIVILEGED_ROLES = ["SuperUser", "Admin"];
 
 const TIMEOUT_PRESETS = [
-  { value: "0", label: "Off / Never" },
   { value: "5", label: "5 minutes" },
   { value: "10", label: "10 minutes" },
   { value: "15", label: "15 minutes (Default)" },
