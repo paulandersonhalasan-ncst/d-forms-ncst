@@ -492,6 +492,7 @@ export async function PATCH(request) {
     let newSubject, newContent, retainedAttachments;
     let headNote = null;
     let assignedToId = null;
+    let targetDepts = [];
 
     // =================================================================================
     // 📎 FILE UPLOAD & FORMDATA PROCESSING
@@ -512,6 +513,8 @@ export async function PATCH(request) {
       newContent = formData.get("content");
       headNote = formData.get("headNote");
       retainedAttachments = formData.get("retainedAttachments") ? JSON.parse(formData.get("retainedAttachments")) : [];
+
+      targetDepts = formData.getAll("targetDepts");   // 🆕 capture for SUBMIT_DRAFT
 
       // Process attachments (recipient resolve)
       // const files = formData.getAll("attachments");
@@ -583,6 +586,13 @@ export async function PATCH(request) {
       delegatedStaffId = body.delegatedStaffId;
       isSenderClosing = body.isSenderClosing || false;
       assignedToId = body.assignedToId || null;
+
+      // 🆕 Accept string or array from JSON clients
+      targetDepts = Array.isArray(body.targetDepts)
+        ? body.targetDepts
+        : body.targetDepts
+        ? [body.targetDepts]
+        : [];
     }
 
     // =================================================================================
@@ -695,7 +705,7 @@ export async function PATCH(request) {
       // Full validation — require content + targetDepts before promotion
       const finalSubject = newSubject || currentMemo.subject;
       const finalContent = newContent || currentMemo.content;
-      const finalTargetDepts = formData.getAll("targetDepts");  // 🆕 re-read from formData (multipart)
+      const finalTargetDepts = targetDepts;   // 🆕 captured at top of PATCH
 
       if (!finalSubject || finalSubject.trim() === '') {
         return NextResponse.json({ success: false, message: "Subject is required before submitting" }, { status: 400 });
