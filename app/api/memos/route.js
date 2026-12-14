@@ -97,14 +97,21 @@ export async function GET(request) {
       ? {}
       : {
           OR: [
+            // A. Memos they personally authored (any status)
             { senderId: authenticatedUser.id },
             ...(userDept
               ? [
-                  // Drafts pending approval — heads/OIC only, unless toggle is ON
+                  // B. Drafts pending approval — heads/OIC only, unless toggle is ON
                   ...(canSeeDeptForApproval
                     ? [{ senderDept: userDept, status: 'FOR_APPROVAL' }]
                     : []),
-                  // Released memos sent to the user's department (exclude private DRAFT/FOR_APPROVAL)
+                  // C. 🆕 Released memos sent FROM their department
+                  //    (heads/OIC only — they're accountable for everything the dept released,
+                  //     even memos authored by their staff that they approved)
+                  ...(isHeadOrOIC(authenticatedUser)
+                    ? [{ senderDept: userDept, status: { notIn: ['DRAFT', 'FOR_APPROVAL'] } }]
+                    : []),
+                  // D. Released memos sent TO their department (as recipient)
                   {
                     status: { notIn: ['DRAFT', 'FOR_APPROVAL'] },
                     recipients: { some: { departmentName: userDept } },
@@ -292,6 +299,7 @@ export async function POST(request) {
         senderName: senderFullName,
         senderDept: userDept,
         status: initialMemoStatus,
+        approvedAt: initialMemoStatus === 'APPROVED' ? new Date() : null,  // 🆕
         deadlineAt,
         ...(parentMemoId && parentMemoId !== 'null' ? { parentMemo: { connect: { id: parentMemoId } } } : {}),
         ...(rootMemoId && rootMemoId !== 'null' ? { rootMemo: { connect: { id: rootMemoId } } } : {}),
@@ -598,6 +606,14 @@ export async function PATCH(request) {
     // =================================================================================
     // 1. COMMON VALIDATIONS
     // =================================================================================
+
+    if (departmentName && departmentName !== authenticatedUser.departmentCode) {
+      return NextResponse.json(
+        { success: false, message: "Cannot act on behalf of another department" },
+        { status: 403 }
+      );
+    }
+
     // 🆕 Save-draft is low-friction (autosave-like) — no password required
     const requiresPassword = action !== 'SAVE_DRAFT';
 
@@ -638,8 +654,18 @@ export async function PATCH(request) {
     let memoUpdateData = {};
     let historyActionType = action;
     let skipRecipientUpdate = false;
+    let orphanedBlobsToDelete = [];   // 🆕 collect blobs to delete after memo update
 
     const targetRecipient = currentMemo.recipients.find(r => r.departmentName === departmentName);
+
+    // 🔒 SECURITY: Role guards per action
+    const headOnlyActions = ['ACKNOWLEDGE', 'DENY', 'ASSIGN'];
+    if (headOnlyActions.includes(action) && !isHeadOrOIC(authenticatedUser)) {
+      return NextResponse.json(
+        { success: false, message: `Only Department Head or OIC can perform "${action}"` },
+        { status: 403 }
+      );
+    }
 
     // =================================================================================
     // 1.5. 🆕 SAVE_DRAFT / SUBMIT_DRAFT — bypass normal workflow
@@ -760,9 +786,10 @@ export async function PATCH(request) {
               content: finalContent,
               attachmentPaths: finalAttachments,
               status: submitStatus,
+              ...(submitStatus === 'APPROVED' ? { approvedAt: new Date() } : {}),  // 🆕
               referenceId: newRefId,
               deadlineAt: computedDeadlineAt,
-              ...(!currentMemo.rootMemoId ? { rootMemoId: memoId } : {}),  // self-reference only on submit
+              ...(!currentMemo.rootMemoId ? { rootMemoId: memoId } : {}),
             },
           });
 
@@ -901,7 +928,7 @@ export async function PATCH(request) {
     // =================================================================================
     // 2. PERMISSION & STATUS CHECKS PARA SA REVISE_DRAFT
     // =================================================================================
-    if (action === 'REVISE_DRAFT') {
+    if (action === 'REVISE_DRAFT' || action === 'REVERT_TO_ORIGINAL') {
       // 1. Only Department Head or OIC can revise
       const isHead = ['DEPARTMENTHEAD', 'OIC', 'DEPARTMENT_HEAD'].includes(authenticatedUser.role?.toUpperCase());
       const isOIC = (() => {
@@ -915,6 +942,14 @@ export async function PATCH(request) {
         return NextResponse.json({ success: false, message: "Only Department Head or OIC can revise drafts" }, { status: 403 });
       }
 
+      // 🆕 NEW
+      if (currentMemo.senderDept !== authenticatedUser.departmentCode) {
+        return NextResponse.json(
+          { success: false, message: "Can only revise memos from your own department" },
+          { status: 403 }
+        );
+      }
+
       // 2. Only memos in 'FOR_APPROVAL' status can be revised
       if (currentMemo.status !== 'FOR_APPROVAL') {
         return NextResponse.json({ success: false, message: "Only drafts pending approval can be revised" }, { status: 400 });
@@ -924,35 +959,99 @@ export async function PATCH(request) {
     // =================================================================================
     // 3. WORKFLOW LOGIC ENGINE
     // =================================================================================
+    
+    // [] ay valid na original (ibig sabihin, walang file si staff)
+    const hasSnapshot =
+      currentMemo.hasAttachmentSnapshot ||
+      (currentMemo.originalAttachmentPaths?.length ?? 0) > 0;
+    const originalAttachments = hasSnapshot
+      ? currentMemo.originalAttachmentPaths || []
+      : currentMemo.attachmentPaths || [];
+
     if (action === 'CREATE') {
       // handled in POST – nothing to do here
     } else if (action === 'DISAPPROVE' || action === 'DISAPPROVE_DRAFT') {
-      memoUpdateData = { status: 'DRAFT' };
-      historyActionType = "DISAPPROVED";
-    } else if (action === 'REVISE_DRAFT') {
-      const finalSubject = newSubject || currentMemo.subject;
-      const finalHeadNote = headNote || '';
+      // 🔒 SECURITY: Only head/OIC of the sender's dept can disapprove
+      const isHeadOfSenderDept = isHeadOrOIC(authenticatedUser) &&
+        currentMemo.senderDept === authenticatedUser.departmentCode;
 
-      const retained = retainedAttachments || [];
-      const allAttachments = [...retained, ...attachmentPaths];
+      if (!isHeadOfSenderDept) {
+        return NextResponse.json(
+          { success: false, message: "Only the sender department's head/OIC can disapprove this draft" },
+          { status: 403 }
+        );
+      }
 
-      const subjectChanged = finalSubject !== currentMemo.subject;
-      const headNoteChanged = finalHeadNote !== (currentMemo.headNote || '');
-      const attachmentsChanged = JSON.stringify(allAttachments) !== JSON.stringify(currentMemo.attachmentPaths || []);
+      if (currentMemo.status !== 'FOR_APPROVAL') {
+        return NextResponse.json(
+          { success: false, message: "Only FOR_APPROVAL memos can be disapproved" },
+          { status: 400 }
+        );
+      }
 
       memoUpdateData = {
-        revisedSubject: newSubject || null,        // if empty, set to null
-        revisedHeadNote: headNote || null,         // if empty, set to null
+        status: 'DRAFT',
+        revisedSubject: null,
+        revisedHeadNote: null,
+        originalAttachmentPaths: [],
+        hasAttachmentSnapshot: false,
+      };
+      if (hasSnapshot) {
+        orphanedBlobsToDelete = (currentMemo.attachmentPaths || []).filter(
+          (url) => !originalAttachments.includes(url)
+        );
+        memoUpdateData.attachmentPaths = originalAttachments;
+      }
+      historyActionType = "DISAPPROVED";
+    } else if (action === 'REVISE_DRAFT') {
+      const allAttachments = [...(retainedAttachments || []), ...attachmentPaths];
+
+      // Burahin lang ang file na dinagdag ni head tapos tinanggal din niya.
+      // Hindi kailanman binubura dito ang file ni staff.
+      orphanedBlobsToDelete = (currentMemo.attachmentPaths || []).filter(
+        (url) => !allAttachments.includes(url) && !originalAttachments.includes(url)
+      );
+
+      memoUpdateData = {
+        revisedSubject: newSubject || null,
+        revisedHeadNote: headNote || null,
         attachmentPaths: allAttachments,
+        originalAttachmentPaths: originalAttachments,
+        hasAttachmentSnapshot: true,
       };
       historyActionType = "REVISED_BY_HEAD";
     } else if (action === 'REVERT_TO_ORIGINAL') {
-        memoUpdateData = {
-        revisedSubject: null,
-        revisedHeadNote: null,
-      };
+      memoUpdateData = { revisedSubject: null, revisedHeadNote: null };
+
+      if (hasSnapshot) {
+        orphanedBlobsToDelete = (currentMemo.attachmentPaths || []).filter(
+          (url) => !originalAttachments.includes(url)
+        );
+        memoUpdateData.attachmentPaths = originalAttachments;
+        memoUpdateData.originalAttachmentPaths = [];
+        memoUpdateData.hasAttachmentSnapshot = false;
+      }
       historyActionType = "REVERTED";
     } else if (action === 'APPROVE') {
+      // 🔒 SECURITY: Only head/OIC of the SENDER's department can approve
+      const isHeadOfSenderDept = isHeadOrOIC(authenticatedUser) &&
+        currentMemo.senderDept === authenticatedUser.departmentCode;
+
+      if (!isHeadOfSenderDept) {
+        return NextResponse.json(
+          { success: false, message: "Only the sender department's head/OIC can approve this memo" },
+          { status: 403 }
+        );
+      }
+
+      // 🔒 SECURITY: Only FOR_APPROVAL memos can be approved
+      if (currentMemo.status !== 'FOR_APPROVAL') {
+        return NextResponse.json(
+          { success: false, message: "Only FOR_APPROVAL memos can be approved" },
+          { status: 400 }
+        );
+      }
+
       // Use revised values if present, otherwise original
       const finalSubject = currentMemo.revisedSubject || currentMemo.subject;
       const finalHeadNote = currentMemo.revisedHeadNote || currentMemo.headNote || '';
@@ -980,13 +1079,16 @@ export async function PATCH(request) {
       // Check if any changes were made (for isRevisedByHead)
       const subjectChanged = finalSubject !== currentMemo.subject;
       const headNoteExists = finalHeadNote.trim().length > 0;
-      const attachmentsChanged = JSON.stringify(allAttachments) !== JSON.stringify(currentMemo.attachmentPaths || []);
+      const attachmentsChanged = JSON.stringify(allAttachments) !== JSON.stringify(originalAttachments);
 
       memoUpdateData = {
         status: 'APPROVED',
+        hasAttachmentSnapshot: false,
+        approvedAt: now,
         subject: finalSubject,
         content: finalContent,
         attachmentPaths: allAttachments,
+        originalAttachmentPaths: [],   // 🆕 clear snapshot — revision stage over
         referenceId: newReferenceId,
         headNote: finalHeadNote,
         revisedSubject: null,
@@ -1283,12 +1385,20 @@ export async function PATCH(request) {
             console.error('❌ Email Notification Failed (CLOSED):', emailErr);
           }
 
-        } else if (action === 'CLOSED') {
-          if (isSenderClosing) {
-            // ===== SENDER CLOSING =====
-            const freshRecipients = await prisma.memoRecipientStatus.findMany({
-              where: { memoId: memoId }
-            });
+          } else if (action === 'CLOSED') {
+            if (isSenderClosing) {
+              // 🔒 SECURITY: Only the original sender can close as sender
+              if (currentMemo.senderId !== authenticatedUser.id) {
+                return NextResponse.json(
+                  { success: false, message: "Only the original sender can close this memo" },
+                  { status: 403 }
+                );
+              }
+
+              // ===== SENDER CLOSING =====
+              const freshRecipients = await prisma.memoRecipientStatus.findMany({
+                where: { memoId: memoId }
+              });
 
             const allDone = freshRecipients.every(r => {
               if (['CLOSED', 'DENIED', 'COMPLETED'].includes(r.status)) return true;
@@ -1406,10 +1516,18 @@ export async function PATCH(request) {
 
           const assignedUserInfo = await prisma.user.findUnique({
             where: { id: assignedToId },
-            select: { id: true, email: true, fname: true, lname: true }
+            select: { id: true, email: true, fname: true, lname: true, departmentCode: true }
           });
           if (!assignedUserInfo) {
             return NextResponse.json({ success: false, message: "Staff not found" }, { status: 404 });
+          }
+
+          // 🔒 SECURITY: Assigned user must belong to the receiving department
+          if (assignedUserInfo.departmentCode !== departmentName) {
+            return NextResponse.json(
+              { success: false, message: "Can only assign to staff within the same department" },
+              { status: 400 }
+            );
           }
 
           const assignedName = `${assignedUserInfo.fname} ${assignedUserInfo.lname}`;
@@ -1526,6 +1644,16 @@ export async function PATCH(request) {
         where: { id: memoId },
         data: memoUpdateData
       });
+    }
+
+    // 🆕 Blob cleanup for reverted attachments (best-effort, after DB commit)
+    if (orphanedBlobsToDelete.length > 0) {
+      try {
+        await del(orphanedBlobsToDelete);
+        console.log(`REVERT: deleted ${orphanedBlobsToDelete.length} orphaned blob(s)`);
+      } catch (delErr) {
+        console.error('REVERT blob cleanup error:', delErr);
+      }
     }
 
     // =================================================================================

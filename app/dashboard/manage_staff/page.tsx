@@ -113,7 +113,7 @@ export default function OicManagementTable() {
     }
 
     try {
-      const res = await fetch("../../api/user/get?sameDepartment=true");
+      const res = await fetch("/api/user/get?sameDepartment=true");
       const json = await res.json();
 
       if (json.success) {
@@ -135,7 +135,7 @@ export default function OicManagementTable() {
       try {
         await refreshStaffList(false);
 
-        const userRes = await fetch("../../api/auth/me");
+        const userRes = await fetch("/api/auth/me");
         const userJson = await userRes.json();
 
         if (userJson?.success && userJson.data) {
@@ -176,7 +176,7 @@ export default function OicManagementTable() {
     e.preventDefault();
     if (!selectedUser || !stringRange[0] || !stringRange[1]) return;
     try {
-      const res = await fetch("../../api/user/edit", { 
+      const res = await fetch("/api/user/edit", { 
         method: "POST", 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: selectedUser.id, oic_start: stringRange[0], oic_end: stringRange[1] }),
@@ -193,7 +193,7 @@ export default function OicManagementTable() {
   async function handleRevokeClick(userId: string) {
     if (!confirm("Are you sure you want to revoke this user's OIC status?")) return;
     try {
-      const res = await fetch("../../api/user/edit", { 
+      const res = await fetch("/api/user/edit", { 
         method: "POST", 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: userId, oic_start: null, oic_end: null }),
@@ -207,7 +207,7 @@ export default function OicManagementTable() {
     e.preventDefault();
     if (!selectedUser || !stringEndDate) return;
     try {
-      const res = await fetch("../../api/user/edit", { 
+      const res = await fetch("/api/user/edit", { 
         method: "POST", 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id: selectedUser.id, oic_end: stringEndDate }),

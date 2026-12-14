@@ -32,6 +32,7 @@ interface SuperEditModalProps {
   setHeadNote: (val: string) => void;
   feedbackNote: string;
   setFeedbackNote: (val: string) => void;
+  originalAttachments: string[];
   retainedAttachments: string[];
   setRetainedAttachments: (val: string[] | ((prev: string[]) => string[])) => void;
   newAttachments: File[];
@@ -58,6 +59,7 @@ export default function SuperEditModal({
   feedbackNote,
   setFeedbackNote,
   retainedAttachments,
+  originalAttachments,
   setRetainedAttachments,
   newAttachments,
   setNewAttachments,
@@ -70,6 +72,7 @@ export default function SuperEditModal({
   onRevert,
 }: SuperEditModalProps) {
   const isEditMode = mode === 'edit';
+  const removedOriginals = originalAttachments.filter((f) => !retainedAttachments.includes(f));
 
   return (
     <Modal
@@ -207,6 +210,15 @@ export default function SuperEditModal({
               </Paper>
             ))}
           </Stack>
+
+          {removedOriginals.length > 0 && (
+            <Alert color="orange" icon={<IconInfoCircle size={16} />} title="You removed the sender's file">
+              {removedOriginals.map((f) => f.split('/').pop()).join(', ')}.{' '}
+              {isEditMode
+                ? 'You can restore it with "Revert to Original" while the memo is still For Review. After approval, it cannot be restored.'
+                : 'Once approved, this file will no longer be part of the memo and cannot be restored.'}
+            </Alert>
+          )}
 
           <FileInput
             multiple

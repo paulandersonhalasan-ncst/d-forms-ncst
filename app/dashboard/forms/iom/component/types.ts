@@ -66,6 +66,7 @@ export interface Memo {
   senderDept: string;
   status: 'DRAFT' | 'FOR_APPROVAL' | 'APPROVED' | 'CLOSED' | 'DENIED' | 'RESPONDED' | string;
   createdAt: string | Date;
+  approvedAt?: string | Date | null;   // 🆕
   deadlineAt: string | Date | null;
   parentMemoId: string | null;
   rootMemoId: string | null;
@@ -73,6 +74,8 @@ export interface Memo {
   attachmentPaths?: string[] | null;
   feedbackNote?: string | null;
   recipients?: MemoRecipientStatus[];
+  originalAttachmentPaths?: string[];
+  hasAttachmentSnapshot?: boolean;
   sender?: {
     id: string;
     branch: 'MAIN' | 'IMUS' | 'NASTECH' | 'SHS';

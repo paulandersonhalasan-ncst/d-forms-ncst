@@ -200,10 +200,13 @@ export const MemoScalarFieldEnum = {
   rootMemoId: 'rootMemoId',
   isRevisedByHead: 'isRevisedByHead',
   resolutionMode: 'resolutionMode',
+  approvedAt: 'approvedAt',
   lastActivityAt: 'lastActivityAt',
   headNote: 'headNote',
   revisedSubject: 'revisedSubject',
-  revisedHeadNote: 'revisedHeadNote'
+  revisedHeadNote: 'revisedHeadNote',
+  originalAttachmentPaths: 'originalAttachmentPaths',
+  hasAttachmentSnapshot: 'hasAttachmentSnapshot'
 } as const
 
 export type MemoScalarFieldEnum = (typeof MemoScalarFieldEnum)[keyof typeof MemoScalarFieldEnum]

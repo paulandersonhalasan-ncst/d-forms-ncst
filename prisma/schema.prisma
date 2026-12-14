@@ -207,12 +207,18 @@ model Memo {
   
   history MemoHistory[]
 
+  approvedAt      DateTime?
+
   lastActivityAt DateTime @default(now())
   
   headNote         String?   @db.Text
 
   revisedSubject    String?    // Head's revised subject (null = no revision)
   revisedHeadNote   String?    @db.Text // Head's notes (null = no notes)
+
+  originalAttachmentPaths String[] @default([]) // 🆕 snapshot for REVERT_TO_ORIGINAL
+
+  hasAttachmentSnapshot   Boolean  @default(false)
 
   @@index([senderId])
   @@index([createdAt])

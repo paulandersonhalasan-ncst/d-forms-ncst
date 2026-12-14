@@ -103,19 +103,30 @@ export function getIOMRecipientAnchor(recipientRow, memo) {
 
   switch (recipientRow.status) {
     case 'PENDING':
-      return memo?.createdAt || null;
+      // 🆕 Timer starts ONLY after head approval.
+      // Before that (DRAFT / FOR_APPROVAL), no timer — the recipient
+      // hasn't "received" the memo yet.
+      if (memo?.approvedAt) return memo.approvedAt;
+      // Fallback for pre-migration data: only show if actually approved
+      if (memo?.status === 'APPROVED' || memo?.status === 'CLOSED' || memo?.status === 'RESPONDED') {
+        return memo?.lastActivityAt || memo?.createdAt || null;
+      }
+      return null;
+
     case 'ACKNOWLEDGED':
       return recipientRow.acknowledgedAt
         || recipientRow.respondedAt
         || recipientRow.updatedAt
         || recipientRow.lastActivityAt
-        || memo?.createdAt
+        || memo?.approvedAt
         || null;
+
     case 'PROCESSING':
       return recipientRow.processedAt
         || recipientRow.acknowledgedAt
-        || memo?.createdAt
+        || memo?.approvedAt
         || null;
+
     default:
       return null;
   }

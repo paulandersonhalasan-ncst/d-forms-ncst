@@ -430,6 +430,7 @@ export default function IOMDashboardPage() {
   const [headEditContent, setHeadEditContent] = useState('');
   const [headSelectedMemoId, setHeadSelectedMemoId] = useState('');
   const [retainedAttachments, setRetainedAttachments] = useState<string[]>([]);
+  const [originalAttachments, setOriginalAttachments] = useState<string[]>([]);
   const [headNewAttachments, setHeadNewAttachments] = useState<File[]>([]);
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -504,7 +505,7 @@ export default function IOMDashboardPage() {
 
   // ---- SWR for memos with polling (15 seconds) ----
   const { data: memosData, mutate: mutateMemos } = useSWR<Memo[]>(
-    '../../../api/memos',
+    '/api/memos',
     fetcher,
     {
       refreshInterval: 15000,
@@ -971,7 +972,7 @@ export default function IOMDashboardPage() {
       }
 
       const fetchMethod = pendingAction?.type === 'CREATE' ? 'POST' : 'PATCH';
-      const response = await fetch('../../../api/memos', {
+      const response = await fetch('/api/memos', {
         method: fetchMethod,
         body: formData,
       });
@@ -1012,6 +1013,8 @@ export default function IOMDashboardPage() {
     setHeadNote(memo.revisedHeadNote || memo.headNote || '');
     setFeedbackNote('');
     setRetainedAttachments(memo.attachmentPaths || []);
+    const hasSnapshot = memo.hasAttachmentSnapshot || (memo.originalAttachmentPaths?.length ?? 0) > 0;
+    setOriginalAttachments((hasSnapshot ? memo.originalAttachmentPaths : memo.attachmentPaths) || []);
     setHeadNewAttachments([]);
     setConfirmPassword('');
     setPassError('');
@@ -1061,7 +1064,7 @@ export default function IOMDashboardPage() {
           console.log(key, value);
         }
 
-        const response = await fetch('../../../api/memos', {
+        const response = await fetch('/api/memos', {
           method: 'PATCH',
           body: formData,
         });
@@ -1279,7 +1282,7 @@ export default function IOMDashboardPage() {
         formData.append('headNewAttachments', file);
       });
 
-      const response = await fetch('../../../api/memos', {
+      const response = await fetch('/api/memos', {
         method: 'PATCH',
         body: formData,
       });
@@ -1314,7 +1317,7 @@ export default function IOMDashboardPage() {
       formData.append('password', confirmPassword);
       // Huwag nang magdagdag ng subject o headNote
 
-      const response = await fetch('../../../api/memos', {
+      const response = await fetch('/api/memos', {
         method: 'PATCH',
         body: formData,
       });
@@ -2249,7 +2252,7 @@ export default function IOMDashboardPage() {
       <ViewMemoModal
         opened={expandNoteOpened}
         onClose={closeExpandNoteModal}
-        memo={selectedMemoForExpand}
+        memo={memos.find((m) => m.id === selectedMemoForExpand?.id) || selectedMemoForExpand}
         currentUser={currentUser}
         activeDepartment={activeDepartment}
         isAdminOrSuper={isAdminOrSuper}
@@ -2295,6 +2298,7 @@ export default function IOMDashboardPage() {
         setHeadNote={setHeadNote}
         feedbackNote={feedbackNote}
         setFeedbackNote={setFeedbackNote}
+        originalAttachments={originalAttachments}
         retainedAttachments={retainedAttachments}
         setRetainedAttachments={setRetainedAttachments}
         newAttachments={headNewAttachments}

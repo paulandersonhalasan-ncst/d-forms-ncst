@@ -41,10 +41,12 @@ export type MemoMinAggregateOutputType = {
   rootMemoId: string | null
   isRevisedByHead: boolean | null
   resolutionMode: $Enums.ResolutionMode | null
+  approvedAt: Date | null
   lastActivityAt: Date | null
   headNote: string | null
   revisedSubject: string | null
   revisedHeadNote: string | null
+  hasAttachmentSnapshot: boolean | null
 }
 
 export type MemoMaxAggregateOutputType = {
@@ -64,10 +66,12 @@ export type MemoMaxAggregateOutputType = {
   rootMemoId: string | null
   isRevisedByHead: boolean | null
   resolutionMode: $Enums.ResolutionMode | null
+  approvedAt: Date | null
   lastActivityAt: Date | null
   headNote: string | null
   revisedSubject: string | null
   revisedHeadNote: string | null
+  hasAttachmentSnapshot: boolean | null
 }
 
 export type MemoCountAggregateOutputType = {
@@ -88,10 +92,13 @@ export type MemoCountAggregateOutputType = {
   rootMemoId: number
   isRevisedByHead: number
   resolutionMode: number
+  approvedAt: number
   lastActivityAt: number
   headNote: number
   revisedSubject: number
   revisedHeadNote: number
+  originalAttachmentPaths: number
+  hasAttachmentSnapshot: number
   _all: number
 }
 
@@ -113,10 +120,12 @@ export type MemoMinAggregateInputType = {
   rootMemoId?: true
   isRevisedByHead?: true
   resolutionMode?: true
+  approvedAt?: true
   lastActivityAt?: true
   headNote?: true
   revisedSubject?: true
   revisedHeadNote?: true
+  hasAttachmentSnapshot?: true
 }
 
 export type MemoMaxAggregateInputType = {
@@ -136,10 +145,12 @@ export type MemoMaxAggregateInputType = {
   rootMemoId?: true
   isRevisedByHead?: true
   resolutionMode?: true
+  approvedAt?: true
   lastActivityAt?: true
   headNote?: true
   revisedSubject?: true
   revisedHeadNote?: true
+  hasAttachmentSnapshot?: true
 }
 
 export type MemoCountAggregateInputType = {
@@ -160,10 +171,13 @@ export type MemoCountAggregateInputType = {
   rootMemoId?: true
   isRevisedByHead?: true
   resolutionMode?: true
+  approvedAt?: true
   lastActivityAt?: true
   headNote?: true
   revisedSubject?: true
   revisedHeadNote?: true
+  originalAttachmentPaths?: true
+  hasAttachmentSnapshot?: true
   _all?: true
 }
 
@@ -257,10 +271,13 @@ export type MemoGroupByOutputType = {
   rootMemoId: string | null
   isRevisedByHead: boolean
   resolutionMode: $Enums.ResolutionMode
+  approvedAt: Date | null
   lastActivityAt: Date
   headNote: string | null
   revisedSubject: string | null
   revisedHeadNote: string | null
+  originalAttachmentPaths: string[]
+  hasAttachmentSnapshot: boolean
   _count: MemoCountAggregateOutputType | null
   _min: MemoMinAggregateOutputType | null
   _max: MemoMaxAggregateOutputType | null
@@ -302,10 +319,13 @@ export type MemoWhereInput = {
   rootMemoId?: Prisma.StringNullableFilter<"Memo"> | string | null
   isRevisedByHead?: Prisma.BoolFilter<"Memo"> | boolean
   resolutionMode?: Prisma.EnumResolutionModeFilter<"Memo"> | $Enums.ResolutionMode
+  approvedAt?: Prisma.DateTimeNullableFilter<"Memo"> | Date | string | null
   lastActivityAt?: Prisma.DateTimeFilter<"Memo"> | Date | string
   headNote?: Prisma.StringNullableFilter<"Memo"> | string | null
   revisedSubject?: Prisma.StringNullableFilter<"Memo"> | string | null
   revisedHeadNote?: Prisma.StringNullableFilter<"Memo"> | string | null
+  originalAttachmentPaths?: Prisma.StringNullableListFilter<"Memo">
+  hasAttachmentSnapshot?: Prisma.BoolFilter<"Memo"> | boolean
   sender?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   parentMemo?: Prisma.XOR<Prisma.MemoNullableScalarRelationFilter, Prisma.MemoWhereInput> | null
   replies?: Prisma.MemoListRelationFilter
@@ -333,10 +353,13 @@ export type MemoOrderByWithRelationInput = {
   rootMemoId?: Prisma.SortOrderInput | Prisma.SortOrder
   isRevisedByHead?: Prisma.SortOrder
   resolutionMode?: Prisma.SortOrder
+  approvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrder
   headNote?: Prisma.SortOrderInput | Prisma.SortOrder
   revisedSubject?: Prisma.SortOrderInput | Prisma.SortOrder
   revisedHeadNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  originalAttachmentPaths?: Prisma.SortOrder
+  hasAttachmentSnapshot?: Prisma.SortOrder
   sender?: Prisma.UserOrderByWithRelationInput
   parentMemo?: Prisma.MemoOrderByWithRelationInput
   replies?: Prisma.MemoOrderByRelationAggregateInput
@@ -367,10 +390,13 @@ export type MemoWhereUniqueInput = Prisma.AtLeast<{
   rootMemoId?: Prisma.StringNullableFilter<"Memo"> | string | null
   isRevisedByHead?: Prisma.BoolFilter<"Memo"> | boolean
   resolutionMode?: Prisma.EnumResolutionModeFilter<"Memo"> | $Enums.ResolutionMode
+  approvedAt?: Prisma.DateTimeNullableFilter<"Memo"> | Date | string | null
   lastActivityAt?: Prisma.DateTimeFilter<"Memo"> | Date | string
   headNote?: Prisma.StringNullableFilter<"Memo"> | string | null
   revisedSubject?: Prisma.StringNullableFilter<"Memo"> | string | null
   revisedHeadNote?: Prisma.StringNullableFilter<"Memo"> | string | null
+  originalAttachmentPaths?: Prisma.StringNullableListFilter<"Memo">
+  hasAttachmentSnapshot?: Prisma.BoolFilter<"Memo"> | boolean
   sender?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   parentMemo?: Prisma.XOR<Prisma.MemoNullableScalarRelationFilter, Prisma.MemoWhereInput> | null
   replies?: Prisma.MemoListRelationFilter
@@ -398,10 +424,13 @@ export type MemoOrderByWithAggregationInput = {
   rootMemoId?: Prisma.SortOrderInput | Prisma.SortOrder
   isRevisedByHead?: Prisma.SortOrder
   resolutionMode?: Prisma.SortOrder
+  approvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrder
   headNote?: Prisma.SortOrderInput | Prisma.SortOrder
   revisedSubject?: Prisma.SortOrderInput | Prisma.SortOrder
   revisedHeadNote?: Prisma.SortOrderInput | Prisma.SortOrder
+  originalAttachmentPaths?: Prisma.SortOrder
+  hasAttachmentSnapshot?: Prisma.SortOrder
   _count?: Prisma.MemoCountOrderByAggregateInput
   _max?: Prisma.MemoMaxOrderByAggregateInput
   _min?: Prisma.MemoMinOrderByAggregateInput
@@ -428,10 +457,13 @@ export type MemoScalarWhereWithAggregatesInput = {
   rootMemoId?: Prisma.StringNullableWithAggregatesFilter<"Memo"> | string | null
   isRevisedByHead?: Prisma.BoolWithAggregatesFilter<"Memo"> | boolean
   resolutionMode?: Prisma.EnumResolutionModeWithAggregatesFilter<"Memo"> | $Enums.ResolutionMode
+  approvedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Memo"> | Date | string | null
   lastActivityAt?: Prisma.DateTimeWithAggregatesFilter<"Memo"> | Date | string
   headNote?: Prisma.StringNullableWithAggregatesFilter<"Memo"> | string | null
   revisedSubject?: Prisma.StringNullableWithAggregatesFilter<"Memo"> | string | null
   revisedHeadNote?: Prisma.StringNullableWithAggregatesFilter<"Memo"> | string | null
+  originalAttachmentPaths?: Prisma.StringNullableListFilter<"Memo">
+  hasAttachmentSnapshot?: Prisma.BoolWithAggregatesFilter<"Memo"> | boolean
 }
 
 export type MemoCreateInput = {
@@ -449,10 +481,13 @@ export type MemoCreateInput = {
   status?: $Enums.MemoWorkflowStatus
   isRevisedByHead?: boolean
   resolutionMode?: $Enums.ResolutionMode
+  approvedAt?: Date | string | null
   lastActivityAt?: Date | string
   headNote?: string | null
   revisedSubject?: string | null
   revisedHeadNote?: string | null
+  originalAttachmentPaths?: Prisma.MemoCreateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: boolean
   sender: Prisma.UserCreateNestedOneWithoutMemosCreatedInput
   parentMemo?: Prisma.MemoCreateNestedOneWithoutRepliesInput
   replies?: Prisma.MemoCreateNestedManyWithoutParentMemoInput
@@ -480,10 +515,13 @@ export type MemoUncheckedCreateInput = {
   rootMemoId?: string | null
   isRevisedByHead?: boolean
   resolutionMode?: $Enums.ResolutionMode
+  approvedAt?: Date | string | null
   lastActivityAt?: Date | string
   headNote?: string | null
   revisedSubject?: string | null
   revisedHeadNote?: string | null
+  originalAttachmentPaths?: Prisma.MemoCreateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: boolean
   replies?: Prisma.MemoUncheckedCreateNestedManyWithoutParentMemoInput
   threadMembers?: Prisma.MemoUncheckedCreateNestedManyWithoutRootMemoInput
   recipients?: Prisma.MemoRecipientStatusUncheckedCreateNestedManyWithoutMemoInput
@@ -505,10 +543,13 @@ export type MemoUpdateInput = {
   status?: Prisma.EnumMemoWorkflowStatusFieldUpdateOperationsInput | $Enums.MemoWorkflowStatus
   isRevisedByHead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   resolutionMode?: Prisma.EnumResolutionModeFieldUpdateOperationsInput | $Enums.ResolutionMode
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   headNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedHeadNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalAttachmentPaths?: Prisma.MemoUpdateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sender?: Prisma.UserUpdateOneRequiredWithoutMemosCreatedNestedInput
   parentMemo?: Prisma.MemoUpdateOneWithoutRepliesNestedInput
   replies?: Prisma.MemoUpdateManyWithoutParentMemoNestedInput
@@ -536,10 +577,13 @@ export type MemoUncheckedUpdateInput = {
   rootMemoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRevisedByHead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   resolutionMode?: Prisma.EnumResolutionModeFieldUpdateOperationsInput | $Enums.ResolutionMode
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   headNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedHeadNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalAttachmentPaths?: Prisma.MemoUpdateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replies?: Prisma.MemoUncheckedUpdateManyWithoutParentMemoNestedInput
   threadMembers?: Prisma.MemoUncheckedUpdateManyWithoutRootMemoNestedInput
   recipients?: Prisma.MemoRecipientStatusUncheckedUpdateManyWithoutMemoNestedInput
@@ -564,10 +608,13 @@ export type MemoCreateManyInput = {
   rootMemoId?: string | null
   isRevisedByHead?: boolean
   resolutionMode?: $Enums.ResolutionMode
+  approvedAt?: Date | string | null
   lastActivityAt?: Date | string
   headNote?: string | null
   revisedSubject?: string | null
   revisedHeadNote?: string | null
+  originalAttachmentPaths?: Prisma.MemoCreateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: boolean
 }
 
 export type MemoUpdateManyMutationInput = {
@@ -585,10 +632,13 @@ export type MemoUpdateManyMutationInput = {
   status?: Prisma.EnumMemoWorkflowStatusFieldUpdateOperationsInput | $Enums.MemoWorkflowStatus
   isRevisedByHead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   resolutionMode?: Prisma.EnumResolutionModeFieldUpdateOperationsInput | $Enums.ResolutionMode
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   headNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedHeadNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalAttachmentPaths?: Prisma.MemoUpdateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type MemoUncheckedUpdateManyInput = {
@@ -609,10 +659,13 @@ export type MemoUncheckedUpdateManyInput = {
   rootMemoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRevisedByHead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   resolutionMode?: Prisma.EnumResolutionModeFieldUpdateOperationsInput | $Enums.ResolutionMode
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   headNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedHeadNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalAttachmentPaths?: Prisma.MemoUpdateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type MemoListRelationFilter = {
@@ -656,10 +709,13 @@ export type MemoCountOrderByAggregateInput = {
   rootMemoId?: Prisma.SortOrder
   isRevisedByHead?: Prisma.SortOrder
   resolutionMode?: Prisma.SortOrder
+  approvedAt?: Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrder
   headNote?: Prisma.SortOrder
   revisedSubject?: Prisma.SortOrder
   revisedHeadNote?: Prisma.SortOrder
+  originalAttachmentPaths?: Prisma.SortOrder
+  hasAttachmentSnapshot?: Prisma.SortOrder
 }
 
 export type MemoMaxOrderByAggregateInput = {
@@ -679,10 +735,12 @@ export type MemoMaxOrderByAggregateInput = {
   rootMemoId?: Prisma.SortOrder
   isRevisedByHead?: Prisma.SortOrder
   resolutionMode?: Prisma.SortOrder
+  approvedAt?: Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrder
   headNote?: Prisma.SortOrder
   revisedSubject?: Prisma.SortOrder
   revisedHeadNote?: Prisma.SortOrder
+  hasAttachmentSnapshot?: Prisma.SortOrder
 }
 
 export type MemoMinOrderByAggregateInput = {
@@ -702,10 +760,12 @@ export type MemoMinOrderByAggregateInput = {
   rootMemoId?: Prisma.SortOrder
   isRevisedByHead?: Prisma.SortOrder
   resolutionMode?: Prisma.SortOrder
+  approvedAt?: Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrder
   headNote?: Prisma.SortOrder
   revisedSubject?: Prisma.SortOrder
   revisedHeadNote?: Prisma.SortOrder
+  hasAttachmentSnapshot?: Prisma.SortOrder
 }
 
 export type MemoScalarRelationFilter = {
@@ -756,6 +816,10 @@ export type MemoUncheckedUpdateManyWithoutSenderNestedInput = {
 }
 
 export type MemoCreateattachmentPathsInput = {
+  set: string[]
+}
+
+export type MemoCreateoriginalAttachmentPathsInput = {
   set: string[]
 }
 
@@ -818,6 +882,11 @@ export type EnumMemoWorkflowStatusFieldUpdateOperationsInput = {
 
 export type EnumResolutionModeFieldUpdateOperationsInput = {
   set?: $Enums.ResolutionMode
+}
+
+export type MemoUpdateoriginalAttachmentPathsInput = {
+  set?: string[]
+  push?: string | string[]
 }
 
 export type MemoUpdateOneWithoutRepliesNestedInput = {
@@ -939,10 +1008,13 @@ export type MemoCreateWithoutSenderInput = {
   status?: $Enums.MemoWorkflowStatus
   isRevisedByHead?: boolean
   resolutionMode?: $Enums.ResolutionMode
+  approvedAt?: Date | string | null
   lastActivityAt?: Date | string
   headNote?: string | null
   revisedSubject?: string | null
   revisedHeadNote?: string | null
+  originalAttachmentPaths?: Prisma.MemoCreateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: boolean
   parentMemo?: Prisma.MemoCreateNestedOneWithoutRepliesInput
   replies?: Prisma.MemoCreateNestedManyWithoutParentMemoInput
   rootMemo?: Prisma.MemoCreateNestedOneWithoutThreadMembersInput
@@ -968,10 +1040,13 @@ export type MemoUncheckedCreateWithoutSenderInput = {
   rootMemoId?: string | null
   isRevisedByHead?: boolean
   resolutionMode?: $Enums.ResolutionMode
+  approvedAt?: Date | string | null
   lastActivityAt?: Date | string
   headNote?: string | null
   revisedSubject?: string | null
   revisedHeadNote?: string | null
+  originalAttachmentPaths?: Prisma.MemoCreateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: boolean
   replies?: Prisma.MemoUncheckedCreateNestedManyWithoutParentMemoInput
   threadMembers?: Prisma.MemoUncheckedCreateNestedManyWithoutRootMemoInput
   recipients?: Prisma.MemoRecipientStatusUncheckedCreateNestedManyWithoutMemoInput
@@ -1025,10 +1100,13 @@ export type MemoScalarWhereInput = {
   rootMemoId?: Prisma.StringNullableFilter<"Memo"> | string | null
   isRevisedByHead?: Prisma.BoolFilter<"Memo"> | boolean
   resolutionMode?: Prisma.EnumResolutionModeFilter<"Memo"> | $Enums.ResolutionMode
+  approvedAt?: Prisma.DateTimeNullableFilter<"Memo"> | Date | string | null
   lastActivityAt?: Prisma.DateTimeFilter<"Memo"> | Date | string
   headNote?: Prisma.StringNullableFilter<"Memo"> | string | null
   revisedSubject?: Prisma.StringNullableFilter<"Memo"> | string | null
   revisedHeadNote?: Prisma.StringNullableFilter<"Memo"> | string | null
+  originalAttachmentPaths?: Prisma.StringNullableListFilter<"Memo">
+  hasAttachmentSnapshot?: Prisma.BoolFilter<"Memo"> | boolean
 }
 
 export type MemoCreateWithoutRepliesInput = {
@@ -1046,10 +1124,13 @@ export type MemoCreateWithoutRepliesInput = {
   status?: $Enums.MemoWorkflowStatus
   isRevisedByHead?: boolean
   resolutionMode?: $Enums.ResolutionMode
+  approvedAt?: Date | string | null
   lastActivityAt?: Date | string
   headNote?: string | null
   revisedSubject?: string | null
   revisedHeadNote?: string | null
+  originalAttachmentPaths?: Prisma.MemoCreateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: boolean
   sender: Prisma.UserCreateNestedOneWithoutMemosCreatedInput
   parentMemo?: Prisma.MemoCreateNestedOneWithoutRepliesInput
   rootMemo?: Prisma.MemoCreateNestedOneWithoutThreadMembersInput
@@ -1076,10 +1157,13 @@ export type MemoUncheckedCreateWithoutRepliesInput = {
   rootMemoId?: string | null
   isRevisedByHead?: boolean
   resolutionMode?: $Enums.ResolutionMode
+  approvedAt?: Date | string | null
   lastActivityAt?: Date | string
   headNote?: string | null
   revisedSubject?: string | null
   revisedHeadNote?: string | null
+  originalAttachmentPaths?: Prisma.MemoCreateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: boolean
   threadMembers?: Prisma.MemoUncheckedCreateNestedManyWithoutRootMemoInput
   recipients?: Prisma.MemoRecipientStatusUncheckedCreateNestedManyWithoutMemoInput
   history?: Prisma.MemoHistoryUncheckedCreateNestedManyWithoutMemoInput
@@ -1105,10 +1189,13 @@ export type MemoCreateWithoutParentMemoInput = {
   status?: $Enums.MemoWorkflowStatus
   isRevisedByHead?: boolean
   resolutionMode?: $Enums.ResolutionMode
+  approvedAt?: Date | string | null
   lastActivityAt?: Date | string
   headNote?: string | null
   revisedSubject?: string | null
   revisedHeadNote?: string | null
+  originalAttachmentPaths?: Prisma.MemoCreateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: boolean
   sender: Prisma.UserCreateNestedOneWithoutMemosCreatedInput
   replies?: Prisma.MemoCreateNestedManyWithoutParentMemoInput
   rootMemo?: Prisma.MemoCreateNestedOneWithoutThreadMembersInput
@@ -1134,10 +1221,13 @@ export type MemoUncheckedCreateWithoutParentMemoInput = {
   rootMemoId?: string | null
   isRevisedByHead?: boolean
   resolutionMode?: $Enums.ResolutionMode
+  approvedAt?: Date | string | null
   lastActivityAt?: Date | string
   headNote?: string | null
   revisedSubject?: string | null
   revisedHeadNote?: string | null
+  originalAttachmentPaths?: Prisma.MemoCreateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: boolean
   replies?: Prisma.MemoUncheckedCreateNestedManyWithoutParentMemoInput
   threadMembers?: Prisma.MemoUncheckedCreateNestedManyWithoutRootMemoInput
   recipients?: Prisma.MemoRecipientStatusUncheckedCreateNestedManyWithoutMemoInput
@@ -1169,10 +1259,13 @@ export type MemoCreateWithoutThreadMembersInput = {
   status?: $Enums.MemoWorkflowStatus
   isRevisedByHead?: boolean
   resolutionMode?: $Enums.ResolutionMode
+  approvedAt?: Date | string | null
   lastActivityAt?: Date | string
   headNote?: string | null
   revisedSubject?: string | null
   revisedHeadNote?: string | null
+  originalAttachmentPaths?: Prisma.MemoCreateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: boolean
   sender: Prisma.UserCreateNestedOneWithoutMemosCreatedInput
   parentMemo?: Prisma.MemoCreateNestedOneWithoutRepliesInput
   replies?: Prisma.MemoCreateNestedManyWithoutParentMemoInput
@@ -1199,10 +1292,13 @@ export type MemoUncheckedCreateWithoutThreadMembersInput = {
   rootMemoId?: string | null
   isRevisedByHead?: boolean
   resolutionMode?: $Enums.ResolutionMode
+  approvedAt?: Date | string | null
   lastActivityAt?: Date | string
   headNote?: string | null
   revisedSubject?: string | null
   revisedHeadNote?: string | null
+  originalAttachmentPaths?: Prisma.MemoCreateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: boolean
   replies?: Prisma.MemoUncheckedCreateNestedManyWithoutParentMemoInput
   recipients?: Prisma.MemoRecipientStatusUncheckedCreateNestedManyWithoutMemoInput
   history?: Prisma.MemoHistoryUncheckedCreateNestedManyWithoutMemoInput
@@ -1228,10 +1324,13 @@ export type MemoCreateWithoutRootMemoInput = {
   status?: $Enums.MemoWorkflowStatus
   isRevisedByHead?: boolean
   resolutionMode?: $Enums.ResolutionMode
+  approvedAt?: Date | string | null
   lastActivityAt?: Date | string
   headNote?: string | null
   revisedSubject?: string | null
   revisedHeadNote?: string | null
+  originalAttachmentPaths?: Prisma.MemoCreateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: boolean
   sender: Prisma.UserCreateNestedOneWithoutMemosCreatedInput
   parentMemo?: Prisma.MemoCreateNestedOneWithoutRepliesInput
   replies?: Prisma.MemoCreateNestedManyWithoutParentMemoInput
@@ -1257,10 +1356,13 @@ export type MemoUncheckedCreateWithoutRootMemoInput = {
   parentMemoId?: string | null
   isRevisedByHead?: boolean
   resolutionMode?: $Enums.ResolutionMode
+  approvedAt?: Date | string | null
   lastActivityAt?: Date | string
   headNote?: string | null
   revisedSubject?: string | null
   revisedHeadNote?: string | null
+  originalAttachmentPaths?: Prisma.MemoCreateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: boolean
   replies?: Prisma.MemoUncheckedCreateNestedManyWithoutParentMemoInput
   threadMembers?: Prisma.MemoUncheckedCreateNestedManyWithoutRootMemoInput
   recipients?: Prisma.MemoRecipientStatusUncheckedCreateNestedManyWithoutMemoInput
@@ -1303,10 +1405,13 @@ export type MemoUpdateWithoutRepliesInput = {
   status?: Prisma.EnumMemoWorkflowStatusFieldUpdateOperationsInput | $Enums.MemoWorkflowStatus
   isRevisedByHead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   resolutionMode?: Prisma.EnumResolutionModeFieldUpdateOperationsInput | $Enums.ResolutionMode
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   headNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedHeadNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalAttachmentPaths?: Prisma.MemoUpdateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sender?: Prisma.UserUpdateOneRequiredWithoutMemosCreatedNestedInput
   parentMemo?: Prisma.MemoUpdateOneWithoutRepliesNestedInput
   rootMemo?: Prisma.MemoUpdateOneWithoutThreadMembersNestedInput
@@ -1333,10 +1438,13 @@ export type MemoUncheckedUpdateWithoutRepliesInput = {
   rootMemoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRevisedByHead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   resolutionMode?: Prisma.EnumResolutionModeFieldUpdateOperationsInput | $Enums.ResolutionMode
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   headNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedHeadNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalAttachmentPaths?: Prisma.MemoUpdateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: Prisma.BoolFieldUpdateOperationsInput | boolean
   threadMembers?: Prisma.MemoUncheckedUpdateManyWithoutRootMemoNestedInput
   recipients?: Prisma.MemoRecipientStatusUncheckedUpdateManyWithoutMemoNestedInput
   history?: Prisma.MemoHistoryUncheckedUpdateManyWithoutMemoNestedInput
@@ -1384,10 +1492,13 @@ export type MemoUpdateWithoutThreadMembersInput = {
   status?: Prisma.EnumMemoWorkflowStatusFieldUpdateOperationsInput | $Enums.MemoWorkflowStatus
   isRevisedByHead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   resolutionMode?: Prisma.EnumResolutionModeFieldUpdateOperationsInput | $Enums.ResolutionMode
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   headNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedHeadNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalAttachmentPaths?: Prisma.MemoUpdateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sender?: Prisma.UserUpdateOneRequiredWithoutMemosCreatedNestedInput
   parentMemo?: Prisma.MemoUpdateOneWithoutRepliesNestedInput
   replies?: Prisma.MemoUpdateManyWithoutParentMemoNestedInput
@@ -1414,10 +1525,13 @@ export type MemoUncheckedUpdateWithoutThreadMembersInput = {
   rootMemoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRevisedByHead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   resolutionMode?: Prisma.EnumResolutionModeFieldUpdateOperationsInput | $Enums.ResolutionMode
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   headNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedHeadNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalAttachmentPaths?: Prisma.MemoUpdateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replies?: Prisma.MemoUncheckedUpdateManyWithoutParentMemoNestedInput
   recipients?: Prisma.MemoRecipientStatusUncheckedUpdateManyWithoutMemoNestedInput
   history?: Prisma.MemoHistoryUncheckedUpdateManyWithoutMemoNestedInput
@@ -1454,10 +1568,13 @@ export type MemoCreateWithoutRecipientsInput = {
   status?: $Enums.MemoWorkflowStatus
   isRevisedByHead?: boolean
   resolutionMode?: $Enums.ResolutionMode
+  approvedAt?: Date | string | null
   lastActivityAt?: Date | string
   headNote?: string | null
   revisedSubject?: string | null
   revisedHeadNote?: string | null
+  originalAttachmentPaths?: Prisma.MemoCreateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: boolean
   sender: Prisma.UserCreateNestedOneWithoutMemosCreatedInput
   parentMemo?: Prisma.MemoCreateNestedOneWithoutRepliesInput
   replies?: Prisma.MemoCreateNestedManyWithoutParentMemoInput
@@ -1484,10 +1601,13 @@ export type MemoUncheckedCreateWithoutRecipientsInput = {
   rootMemoId?: string | null
   isRevisedByHead?: boolean
   resolutionMode?: $Enums.ResolutionMode
+  approvedAt?: Date | string | null
   lastActivityAt?: Date | string
   headNote?: string | null
   revisedSubject?: string | null
   revisedHeadNote?: string | null
+  originalAttachmentPaths?: Prisma.MemoCreateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: boolean
   replies?: Prisma.MemoUncheckedCreateNestedManyWithoutParentMemoInput
   threadMembers?: Prisma.MemoUncheckedCreateNestedManyWithoutRootMemoInput
   history?: Prisma.MemoHistoryUncheckedCreateNestedManyWithoutMemoInput
@@ -1524,10 +1644,13 @@ export type MemoUpdateWithoutRecipientsInput = {
   status?: Prisma.EnumMemoWorkflowStatusFieldUpdateOperationsInput | $Enums.MemoWorkflowStatus
   isRevisedByHead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   resolutionMode?: Prisma.EnumResolutionModeFieldUpdateOperationsInput | $Enums.ResolutionMode
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   headNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedHeadNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalAttachmentPaths?: Prisma.MemoUpdateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sender?: Prisma.UserUpdateOneRequiredWithoutMemosCreatedNestedInput
   parentMemo?: Prisma.MemoUpdateOneWithoutRepliesNestedInput
   replies?: Prisma.MemoUpdateManyWithoutParentMemoNestedInput
@@ -1554,10 +1677,13 @@ export type MemoUncheckedUpdateWithoutRecipientsInput = {
   rootMemoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRevisedByHead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   resolutionMode?: Prisma.EnumResolutionModeFieldUpdateOperationsInput | $Enums.ResolutionMode
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   headNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedHeadNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalAttachmentPaths?: Prisma.MemoUpdateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replies?: Prisma.MemoUncheckedUpdateManyWithoutParentMemoNestedInput
   threadMembers?: Prisma.MemoUncheckedUpdateManyWithoutRootMemoNestedInput
   history?: Prisma.MemoHistoryUncheckedUpdateManyWithoutMemoNestedInput
@@ -1578,10 +1704,13 @@ export type MemoCreateWithoutHistoryInput = {
   status?: $Enums.MemoWorkflowStatus
   isRevisedByHead?: boolean
   resolutionMode?: $Enums.ResolutionMode
+  approvedAt?: Date | string | null
   lastActivityAt?: Date | string
   headNote?: string | null
   revisedSubject?: string | null
   revisedHeadNote?: string | null
+  originalAttachmentPaths?: Prisma.MemoCreateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: boolean
   sender: Prisma.UserCreateNestedOneWithoutMemosCreatedInput
   parentMemo?: Prisma.MemoCreateNestedOneWithoutRepliesInput
   replies?: Prisma.MemoCreateNestedManyWithoutParentMemoInput
@@ -1608,10 +1737,13 @@ export type MemoUncheckedCreateWithoutHistoryInput = {
   rootMemoId?: string | null
   isRevisedByHead?: boolean
   resolutionMode?: $Enums.ResolutionMode
+  approvedAt?: Date | string | null
   lastActivityAt?: Date | string
   headNote?: string | null
   revisedSubject?: string | null
   revisedHeadNote?: string | null
+  originalAttachmentPaths?: Prisma.MemoCreateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: boolean
   replies?: Prisma.MemoUncheckedCreateNestedManyWithoutParentMemoInput
   threadMembers?: Prisma.MemoUncheckedCreateNestedManyWithoutRootMemoInput
   recipients?: Prisma.MemoRecipientStatusUncheckedCreateNestedManyWithoutMemoInput
@@ -1648,10 +1780,13 @@ export type MemoUpdateWithoutHistoryInput = {
   status?: Prisma.EnumMemoWorkflowStatusFieldUpdateOperationsInput | $Enums.MemoWorkflowStatus
   isRevisedByHead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   resolutionMode?: Prisma.EnumResolutionModeFieldUpdateOperationsInput | $Enums.ResolutionMode
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   headNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedHeadNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalAttachmentPaths?: Prisma.MemoUpdateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sender?: Prisma.UserUpdateOneRequiredWithoutMemosCreatedNestedInput
   parentMemo?: Prisma.MemoUpdateOneWithoutRepliesNestedInput
   replies?: Prisma.MemoUpdateManyWithoutParentMemoNestedInput
@@ -1678,10 +1813,13 @@ export type MemoUncheckedUpdateWithoutHistoryInput = {
   rootMemoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRevisedByHead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   resolutionMode?: Prisma.EnumResolutionModeFieldUpdateOperationsInput | $Enums.ResolutionMode
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   headNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedHeadNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalAttachmentPaths?: Prisma.MemoUpdateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replies?: Prisma.MemoUncheckedUpdateManyWithoutParentMemoNestedInput
   threadMembers?: Prisma.MemoUncheckedUpdateManyWithoutRootMemoNestedInput
   recipients?: Prisma.MemoRecipientStatusUncheckedUpdateManyWithoutMemoNestedInput
@@ -1704,10 +1842,13 @@ export type MemoCreateManySenderInput = {
   rootMemoId?: string | null
   isRevisedByHead?: boolean
   resolutionMode?: $Enums.ResolutionMode
+  approvedAt?: Date | string | null
   lastActivityAt?: Date | string
   headNote?: string | null
   revisedSubject?: string | null
   revisedHeadNote?: string | null
+  originalAttachmentPaths?: Prisma.MemoCreateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: boolean
 }
 
 export type MemoUpdateWithoutSenderInput = {
@@ -1725,10 +1866,13 @@ export type MemoUpdateWithoutSenderInput = {
   status?: Prisma.EnumMemoWorkflowStatusFieldUpdateOperationsInput | $Enums.MemoWorkflowStatus
   isRevisedByHead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   resolutionMode?: Prisma.EnumResolutionModeFieldUpdateOperationsInput | $Enums.ResolutionMode
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   headNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedHeadNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalAttachmentPaths?: Prisma.MemoUpdateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: Prisma.BoolFieldUpdateOperationsInput | boolean
   parentMemo?: Prisma.MemoUpdateOneWithoutRepliesNestedInput
   replies?: Prisma.MemoUpdateManyWithoutParentMemoNestedInput
   rootMemo?: Prisma.MemoUpdateOneWithoutThreadMembersNestedInput
@@ -1754,10 +1898,13 @@ export type MemoUncheckedUpdateWithoutSenderInput = {
   rootMemoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRevisedByHead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   resolutionMode?: Prisma.EnumResolutionModeFieldUpdateOperationsInput | $Enums.ResolutionMode
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   headNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedHeadNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalAttachmentPaths?: Prisma.MemoUpdateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replies?: Prisma.MemoUncheckedUpdateManyWithoutParentMemoNestedInput
   threadMembers?: Prisma.MemoUncheckedUpdateManyWithoutRootMemoNestedInput
   recipients?: Prisma.MemoRecipientStatusUncheckedUpdateManyWithoutMemoNestedInput
@@ -1781,10 +1928,13 @@ export type MemoUncheckedUpdateManyWithoutSenderInput = {
   rootMemoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRevisedByHead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   resolutionMode?: Prisma.EnumResolutionModeFieldUpdateOperationsInput | $Enums.ResolutionMode
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   headNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedHeadNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalAttachmentPaths?: Prisma.MemoUpdateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type MemoCreateManyParentMemoInput = {
@@ -1804,10 +1954,13 @@ export type MemoCreateManyParentMemoInput = {
   rootMemoId?: string | null
   isRevisedByHead?: boolean
   resolutionMode?: $Enums.ResolutionMode
+  approvedAt?: Date | string | null
   lastActivityAt?: Date | string
   headNote?: string | null
   revisedSubject?: string | null
   revisedHeadNote?: string | null
+  originalAttachmentPaths?: Prisma.MemoCreateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: boolean
 }
 
 export type MemoCreateManyRootMemoInput = {
@@ -1827,10 +1980,13 @@ export type MemoCreateManyRootMemoInput = {
   parentMemoId?: string | null
   isRevisedByHead?: boolean
   resolutionMode?: $Enums.ResolutionMode
+  approvedAt?: Date | string | null
   lastActivityAt?: Date | string
   headNote?: string | null
   revisedSubject?: string | null
   revisedHeadNote?: string | null
+  originalAttachmentPaths?: Prisma.MemoCreateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: boolean
 }
 
 export type MemoUpdateWithoutParentMemoInput = {
@@ -1848,10 +2004,13 @@ export type MemoUpdateWithoutParentMemoInput = {
   status?: Prisma.EnumMemoWorkflowStatusFieldUpdateOperationsInput | $Enums.MemoWorkflowStatus
   isRevisedByHead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   resolutionMode?: Prisma.EnumResolutionModeFieldUpdateOperationsInput | $Enums.ResolutionMode
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   headNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedHeadNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalAttachmentPaths?: Prisma.MemoUpdateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sender?: Prisma.UserUpdateOneRequiredWithoutMemosCreatedNestedInput
   replies?: Prisma.MemoUpdateManyWithoutParentMemoNestedInput
   rootMemo?: Prisma.MemoUpdateOneWithoutThreadMembersNestedInput
@@ -1877,10 +2036,13 @@ export type MemoUncheckedUpdateWithoutParentMemoInput = {
   rootMemoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRevisedByHead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   resolutionMode?: Prisma.EnumResolutionModeFieldUpdateOperationsInput | $Enums.ResolutionMode
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   headNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedHeadNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalAttachmentPaths?: Prisma.MemoUpdateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replies?: Prisma.MemoUncheckedUpdateManyWithoutParentMemoNestedInput
   threadMembers?: Prisma.MemoUncheckedUpdateManyWithoutRootMemoNestedInput
   recipients?: Prisma.MemoRecipientStatusUncheckedUpdateManyWithoutMemoNestedInput
@@ -1904,10 +2066,13 @@ export type MemoUncheckedUpdateManyWithoutParentMemoInput = {
   rootMemoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRevisedByHead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   resolutionMode?: Prisma.EnumResolutionModeFieldUpdateOperationsInput | $Enums.ResolutionMode
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   headNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedHeadNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalAttachmentPaths?: Prisma.MemoUpdateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type MemoUpdateWithoutRootMemoInput = {
@@ -1925,10 +2090,13 @@ export type MemoUpdateWithoutRootMemoInput = {
   status?: Prisma.EnumMemoWorkflowStatusFieldUpdateOperationsInput | $Enums.MemoWorkflowStatus
   isRevisedByHead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   resolutionMode?: Prisma.EnumResolutionModeFieldUpdateOperationsInput | $Enums.ResolutionMode
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   headNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedHeadNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalAttachmentPaths?: Prisma.MemoUpdateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: Prisma.BoolFieldUpdateOperationsInput | boolean
   sender?: Prisma.UserUpdateOneRequiredWithoutMemosCreatedNestedInput
   parentMemo?: Prisma.MemoUpdateOneWithoutRepliesNestedInput
   replies?: Prisma.MemoUpdateManyWithoutParentMemoNestedInput
@@ -1954,10 +2122,13 @@ export type MemoUncheckedUpdateWithoutRootMemoInput = {
   parentMemoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRevisedByHead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   resolutionMode?: Prisma.EnumResolutionModeFieldUpdateOperationsInput | $Enums.ResolutionMode
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   headNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedHeadNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalAttachmentPaths?: Prisma.MemoUpdateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: Prisma.BoolFieldUpdateOperationsInput | boolean
   replies?: Prisma.MemoUncheckedUpdateManyWithoutParentMemoNestedInput
   threadMembers?: Prisma.MemoUncheckedUpdateManyWithoutRootMemoNestedInput
   recipients?: Prisma.MemoRecipientStatusUncheckedUpdateManyWithoutMemoNestedInput
@@ -1981,10 +2152,13 @@ export type MemoUncheckedUpdateManyWithoutRootMemoInput = {
   parentMemoId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   isRevisedByHead?: Prisma.BoolFieldUpdateOperationsInput | boolean
   resolutionMode?: Prisma.EnumResolutionModeFieldUpdateOperationsInput | $Enums.ResolutionMode
+  approvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   headNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedSubject?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   revisedHeadNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  originalAttachmentPaths?: Prisma.MemoUpdateoriginalAttachmentPathsInput | string[]
+  hasAttachmentSnapshot?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 
@@ -2063,10 +2237,13 @@ export type MemoSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   rootMemoId?: boolean
   isRevisedByHead?: boolean
   resolutionMode?: boolean
+  approvedAt?: boolean
   lastActivityAt?: boolean
   headNote?: boolean
   revisedSubject?: boolean
   revisedHeadNote?: boolean
+  originalAttachmentPaths?: boolean
+  hasAttachmentSnapshot?: boolean
   sender?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   parentMemo?: boolean | Prisma.Memo$parentMemoArgs<ExtArgs>
   replies?: boolean | Prisma.Memo$repliesArgs<ExtArgs>
@@ -2095,10 +2272,13 @@ export type MemoSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   rootMemoId?: boolean
   isRevisedByHead?: boolean
   resolutionMode?: boolean
+  approvedAt?: boolean
   lastActivityAt?: boolean
   headNote?: boolean
   revisedSubject?: boolean
   revisedHeadNote?: boolean
+  originalAttachmentPaths?: boolean
+  hasAttachmentSnapshot?: boolean
   sender?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   parentMemo?: boolean | Prisma.Memo$parentMemoArgs<ExtArgs>
   rootMemo?: boolean | Prisma.Memo$rootMemoArgs<ExtArgs>
@@ -2122,10 +2302,13 @@ export type MemoSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   rootMemoId?: boolean
   isRevisedByHead?: boolean
   resolutionMode?: boolean
+  approvedAt?: boolean
   lastActivityAt?: boolean
   headNote?: boolean
   revisedSubject?: boolean
   revisedHeadNote?: boolean
+  originalAttachmentPaths?: boolean
+  hasAttachmentSnapshot?: boolean
   sender?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   parentMemo?: boolean | Prisma.Memo$parentMemoArgs<ExtArgs>
   rootMemo?: boolean | Prisma.Memo$rootMemoArgs<ExtArgs>
@@ -2149,13 +2332,16 @@ export type MemoSelectScalar = {
   rootMemoId?: boolean
   isRevisedByHead?: boolean
   resolutionMode?: boolean
+  approvedAt?: boolean
   lastActivityAt?: boolean
   headNote?: boolean
   revisedSubject?: boolean
   revisedHeadNote?: boolean
+  originalAttachmentPaths?: boolean
+  hasAttachmentSnapshot?: boolean
 }
 
-export type MemoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "referenceId" | "subject" | "content" | "priority" | "purpose" | "senderId" | "senderName" | "senderDept" | "createdAt" | "deadlineAt" | "attachmentPaths" | "status" | "parentMemoId" | "rootMemoId" | "isRevisedByHead" | "resolutionMode" | "lastActivityAt" | "headNote" | "revisedSubject" | "revisedHeadNote", ExtArgs["result"]["memo"]>
+export type MemoOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "referenceId" | "subject" | "content" | "priority" | "purpose" | "senderId" | "senderName" | "senderDept" | "createdAt" | "deadlineAt" | "attachmentPaths" | "status" | "parentMemoId" | "rootMemoId" | "isRevisedByHead" | "resolutionMode" | "approvedAt" | "lastActivityAt" | "headNote" | "revisedSubject" | "revisedHeadNote" | "originalAttachmentPaths" | "hasAttachmentSnapshot", ExtArgs["result"]["memo"]>
 export type MemoInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sender?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   parentMemo?: boolean | Prisma.Memo$parentMemoArgs<ExtArgs>
@@ -2206,10 +2392,13 @@ export type $MemoPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     rootMemoId: string | null
     isRevisedByHead: boolean
     resolutionMode: $Enums.ResolutionMode
+    approvedAt: Date | null
     lastActivityAt: Date
     headNote: string | null
     revisedSubject: string | null
     revisedHeadNote: string | null
+    originalAttachmentPaths: string[]
+    hasAttachmentSnapshot: boolean
   }, ExtArgs["result"]["memo"]>
   composites: {}
 }
@@ -2657,10 +2846,13 @@ export interface MemoFieldRefs {
   readonly rootMemoId: Prisma.FieldRef<"Memo", 'String'>
   readonly isRevisedByHead: Prisma.FieldRef<"Memo", 'Boolean'>
   readonly resolutionMode: Prisma.FieldRef<"Memo", 'ResolutionMode'>
+  readonly approvedAt: Prisma.FieldRef<"Memo", 'DateTime'>
   readonly lastActivityAt: Prisma.FieldRef<"Memo", 'DateTime'>
   readonly headNote: Prisma.FieldRef<"Memo", 'String'>
   readonly revisedSubject: Prisma.FieldRef<"Memo", 'String'>
   readonly revisedHeadNote: Prisma.FieldRef<"Memo", 'String'>
+  readonly originalAttachmentPaths: Prisma.FieldRef<"Memo", 'String[]'>
+  readonly hasAttachmentSnapshot: Prisma.FieldRef<"Memo", 'Boolean'>
 }
     
 

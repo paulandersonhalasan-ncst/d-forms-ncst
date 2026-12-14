@@ -189,11 +189,28 @@ export default function ViewMemoModal({
           <Text size="sm" fw={700} mb="xs">
             SUBJECT: {displaySubject}   {/* ← palitan ang memo.subject */}
           </Text>
+
+          {/* 🆕 Department Head Notes — Alert only when not yet merged into content */}
+          {displayHeadNote &&
+            displayHeadNote.trim() &&
+            memo.content &&
+            !['APPROVED', 'CLOSED', 'RESPONDED'].includes(memo.status) && (
+              <Alert color="grape" p="sm" mt="sm" mb="md" icon={<IconInfoCircle size={14} />}>
+                <Stack gap={4}>
+                  <Text size="xs" fw={700} c="grape">
+                    Department Head / Officer-In-Charge Notes:
+                  </Text>
+                  <Text size="sm" style={{ whiteSpace: 'pre-wrap' }}>
+                    {displayHeadNote}
+                  </Text>
+                </Stack>
+              </Alert>
+            )}
+
           <Text size="sm" style={{ whiteSpace: 'pre-wrap' }} c="dimmed">
             {memo.content}
           </Text>
 
-          {/* Attachments - lalabas lang kung may files */}
           {memo.attachmentPaths && memo.attachmentPaths.length > 0 && (
             <Stack gap="xs" mt="md">
               <Text size="sm" fw={700}>
@@ -357,8 +374,8 @@ export default function ViewMemoModal({
                     </Paper>
                   )}
 
-                  {/* ✅ Kung pending, magpakita ng placeholder */}
-                  {rec.status === 'PENDING' && (
+                  {/* ✅ Kung pending AT approved na (may anchor = may timer) */}
+                  {rec.status === 'PENDING' && getIOMRecipientAnchor(rec, memo) != null && (
                     <Text size="xs" c="dimmed" fs="italic">
                       No action taken yet — awaiting acknowledgment.
                     </Text>
