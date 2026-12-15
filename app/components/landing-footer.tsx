@@ -38,7 +38,7 @@ export default function LandingFooter() {
               lineHeight: 1.5,
             }}
           >
-            © {currentYear} National College of Science and Technology. All rights reserved. Developed by Paul Anderson R. Halasan of NCST ITO Department.
+            © {currentYear} National College of Science and Technology. All rights reserved. Developed by NCST ITO Department.
           </Text>
             |
           {data?.data?.dpoRegistrationNo && (
