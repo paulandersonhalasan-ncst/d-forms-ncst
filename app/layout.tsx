@@ -2,7 +2,9 @@
 import './globals.css';
 import { ColorSchemeScript, MantineProvider, } from '@mantine/core';
 import '@mantine/core/styles.css';
+import '@mantine/notifications/styles.css';
 import '@mantine/dates/styles.css';
+import { Notifications } from '@mantine/notifications';
 import './globals.css'; // Isama ang global CSS mo rito
 import { theme } from './theme'; // I-import ang theme na ginawa natin sa taas
 import { ModalsProvider } from '@mantine/modals'; // 🆕 I-import ito
@@ -28,6 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body>
         <MantineProvider theme={theme} defaultColorScheme="auto">
+          <Notifications position="bottom-right" limit={5} zIndex={9000} />
           <ModalsProvider>
             {children}
           </ModalsProvider>

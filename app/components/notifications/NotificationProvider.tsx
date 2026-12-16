@@ -1,8 +1,11 @@
 // app/components/notifications/NotificationProvider.tsx
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import useSWR from 'swr';
+import { useRouter } from 'next/navigation';
+import { notifications as mantineNotifications } from '@mantine/notifications';
+import { IconFileText, IconAlertTriangle, IconCircleCheck, IconClock } from '@tabler/icons-react';
 
 export interface NotificationItem {
   id: string;
@@ -46,9 +49,45 @@ const fetcher = async (url: string) => {
   return res.json();
 };
 
+// 🆕 Extract route logic (also lives in NotificationPopover — kept in sync)
+function resolveToastRoute(notif: NotificationItem): string | null {
+  if (notif.linkUrl) return notif.linkUrl;
+
+  if (notif.entityType === 'FRF' && notif.entityId) {
+    return `/dashboard/forms/frf?focus=${notif.entityId}`;
+  }
+  if ((notif.entityType === 'IOM' || notif.entityType === 'MEMO') && notif.entityId) {
+    return `/dashboard/forms/iom?focus=${notif.entityId}`;
+  }
+
+  const refMatch = notif.message.match(/(?:DRAFT-)?[A-Z]+-\d{4}-\d+(?:-\d+)?/);
+  if (refMatch) return '/dashboard/forms/iom';
+  return null;
+}
+
+// 🆕 Color + icon per notification title (parity with NotificationPopover)
+function getToastDecor(title: string) {
+  const lower = title.toLowerCase();
+  if (lower.includes('denied') || lower.includes('disapproved')) {
+    return { color: 'red', icon: <IconAlertTriangle size={18} /> };
+  }
+  if (lower.includes('approved') || lower.includes('acknowledged')) {
+    return { color: 'green', icon: <IconCircleCheck size={18} /> };
+  }
+  if (lower.includes('draft') || lower.includes('review')) {
+    return { color: 'orange', icon: <IconClock size={18} /> };
+  }
+  return { color: 'blue', icon: <IconFileText size={18} /> };
+}
+
 export function NotificationProvider({ children }: { children: React.ReactNode }) {
   const [isLoading] = useState(false);
   const [stopped, setStopped] = useState(false);
+
+  const router = useRouter();
+  const seenIdsRef = useRef<Set<string>>(new Set());
+  const isInitialLoadRef = useRef(true);
+  const markAsReadRef = useRef<((id: string) => Promise<void>) | null>(null);
 
   const { data, mutate, error } = useSWR<NotificationsResponse>(
     stopped ? null : '/api/notifications',
@@ -75,6 +114,52 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
     return () => window.removeEventListener('refresh-notifications', handleRefresh);
   }, [mutate, stopped]);
 
+  // 🆕 Toast newly arrived unread notifications
+  useEffect(() => {
+    if (stopped || !data?.notifications) return;
+
+    // First successful load — seed "seen" so we don't toast a backlog
+    if (isInitialLoadRef.current) {
+      data.notifications.forEach((n) => seenIdsRef.current.add(n.id));
+      isInitialLoadRef.current = false;
+      return;
+    }
+
+    // Subsequent polls — toast new arrivals only
+    data.notifications.forEach((n) => {
+      if (n.isRead) return;
+      if (seenIdsRef.current.has(n.id)) return;
+
+      seenIdsRef.current.add(n.id);
+
+      const route = resolveToastRoute(n);
+      const { color, icon } = getToastDecor(n.title);
+      const toastId = `notif-${n.id}`;
+
+      mantineNotifications.show({
+        id: toastId,
+        title: n.title,
+        message: n.message,
+        color,
+        icon,
+        autoClose: 8000,
+        withCloseButton: true,
+        onClick: route
+          ? () => {
+              mantineNotifications.hide(toastId);
+              markAsReadRef.current?.(n.id).catch(() => {});
+              router.push(route);
+            }
+          : undefined,
+        styles: {
+          root: { cursor: route ? 'pointer' : 'default' },
+          title: { fontWeight: 700 },
+        },
+      });
+    });
+  }, [data, stopped, router]);
+
+
   const markAsRead = useCallback(async (id: string) => {
     try {
       mutate(
@@ -100,6 +185,54 @@ export function NotificationProvider({ children }: { children: React.ReactNode }
       mutate();
     }
   }, [data, notifications, mutate]);
+
+  // Keep a fresh ref to markAsRead to avoid stale closure in toast onClick
+  useEffect(() => {
+    markAsReadRef.current = markAsRead;
+  }, [markAsRead]);
+
+  // 🆕 Toast newly arrived unread notifications
+  useEffect(() => {
+    if (stopped || !data?.notifications) return;
+
+    if (isInitialLoadRef.current) {
+      data.notifications.forEach((n) => seenIdsRef.current.add(n.id));
+      isInitialLoadRef.current = false;
+      return;
+    }
+
+    data.notifications.forEach((n) => {
+      if (n.isRead) return;
+      if (seenIdsRef.current.has(n.id)) return;
+
+      seenIdsRef.current.add(n.id);
+
+      const route = resolveToastRoute(n);
+      const { color, icon } = getToastDecor(n.title);
+      const toastId = `notif-${n.id}`;
+
+      mantineNotifications.show({
+        id: toastId,
+        title: n.title,
+        message: n.message,
+        color,
+        icon,
+        autoClose: 8000,
+        withCloseButton: true,
+        onClick: route
+          ? () => {
+              mantineNotifications.hide(toastId);
+              markAsReadRef.current?.(n.id).catch(() => {});
+              router.push(route);
+            }
+          : undefined,
+        styles: {
+          root: { cursor: route ? 'pointer' : 'default' },
+          title: { fontWeight: 700 },
+        },
+      });
+    });
+  }, [data, stopped, router]);
 
   const markAllAsRead = useCallback(async () => {
     try {
